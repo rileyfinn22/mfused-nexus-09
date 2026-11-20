@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { selectProofRecipients } from '../supabase/functions/send-proof-notification/recipients';
+
+describe('Proof notification recipient selection', () => {
+  it('sends only selected emails, not everyone in the company', () => {
+    expect(selectProofRecipients(['carrie@example.com'], ['carrie@example.com', 'other@example.com'])).toEqual(['carrie@example.com']);
+  });
+  it('never falls back to all company recipients when no selection is provided', () => {
+    expect(() => selectProofRecipients(undefined, ['other@example.com'])).toThrow();
+    expect(() => selectProofRecipients([], ['other@example.com'])).toThrow();
+  });
+  it('rejects recipients from another company', () => {
+    expect(() => selectProofRecipients(['outsider@example.com'], ['carrie@example.com'])).toThrow();
+  });
+  it('deduplicates and normalizes selected addresses', () => {
+    expect(selectProofRecipients([' Carrie@example.com ', 'carrie@example.com'], ['carrie@example.com'])).toEqual(['carrie@example.com']);
+  });
+});

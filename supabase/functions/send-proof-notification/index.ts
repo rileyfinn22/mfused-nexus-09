@@ -1,10 +1,11 @@
 // "Notify customer" button on the artwork page: emails a company's users that proofs are
 // ready to review for one product. Staff-only (vibe_admin). The caller passes only a
-// product id — recipients and content are built here so nobody can spoof them.
+// product id and selected emails — selections are checked against company users here.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { Resend } from "npm:resend@2.0.0";
 import { renderEmail, paragraph, detailCard, buttons, escapeHtml } from "../_shared/emailLayout.ts";
+import { selectProofRecipients } from "./recipients.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -27,8 +28,12 @@ Deno.serve(async (req) => {
   const authHeader = req.headers.get("Authorization");
   if (!authHeader) return json({ error: "sign in required" }, 401);
 
-  const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-  const caller = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  const backendUrl = Deno.env.get("SUPABASE_URL");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+  if (!backendUrl || !serviceKey || !anonKey) return json({ error: "Email service unavailable" }, 500);
+  const admin = createClient(backendUrl, serviceKey);
+  const caller = createClient(backendUrl, anonKey, {
     global: { headers: { Authorization: authHeader } },
   });
 
@@ -39,13 +44,18 @@ Deno.serve(async (req) => {
   if (!isAdmin) return json({ error: "staff only" }, 403);
 
   let productId: string | undefined;
+  let action: string | undefined;
+  let selectedEmails: unknown;
   try {
     const body = await req.json();
     productId = typeof body?.product_id === "string" ? body.product_id : undefined;
+    action = body?.action;
+    selectedEmails = body?.recipient_emails;
   } catch {
     return json({ error: "invalid json" }, 400);
   }
-  if (!productId) return json({ error: "product_id required" }, 400);
+  if (!productId || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(productId)) return json({ error: "valid product_id required" }, 400);
+  if (action !== undefined && action !== "list_recipients" && action !== "send") return json({ error: "invalid action" }, 400);
 
   const { data: product, error: productError } = await admin
     .from("products")
@@ -76,10 +86,18 @@ Deno.serve(async (req) => {
 
   const emails = new Set<string>();
   for (const r of roles ?? []) {
-    const { data } = await admin.auth.admin.getUserById(r.user_id);
+    const { data, error } = await admin.auth.admin.getUserById(r.user_id);
+    if (error) return json({ error: "Could not load company recipients" }, 500);
     if (data?.user?.email) emails.add(data.user.email.toLowerCase());
   }
   if (emails.size === 0) return json({ error: "no portal users found for this company" }, 400);
+  if (action === "list_recipients") return json({ recipients: [...emails].sort() });
+  let recipients: string[];
+  try {
+    recipients = selectProofRecipients(selectedEmails, [...emails]);
+  } catch (error) {
+    return json({ error: (error as Error).message }, 400);
+  }
 
   const { data: company } = await admin
     .from("companies")
@@ -92,7 +110,7 @@ Deno.serve(async (req) => {
   const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
   const sent = await resend.emails.send({
     from: FROM,
-    to: [...emails],
+    to: recipients,
     subject: `Proofs to review: ${product.name}`,
     html: renderEmail({
       documentLabel: "PROOFS READY",
@@ -114,5 +132,5 @@ Deno.serve(async (req) => {
     .update({ proof_notified_at: new Date().toISOString() })
     .eq("id", product.id);
 
-  return json({ success: true, recipients: emails.size });
+  return json({ success: true, recipients: recipients.length });
 });

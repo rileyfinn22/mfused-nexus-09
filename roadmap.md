@@ -1,5 +1,9 @@
 # Roadmap
 
+## Proof notification recipients
+- [x] Add explicit recipient selection with nothing preselected.
+- [x] Validate company-scoped recipients, deploy, and test the signed-in selection flow with actual company recipients; send intercepted, no customer email sent. Eight tests passed; deployed function rejects empty and outside-company selections.
+
 ## Shipped quantity invoice drift
 - [x] Include shipped-quantity changes in automatic invoice recalculation.
 - [x] Verify a 400-piece reduction at $0.218 reduces the invoice by $87.20 (rollback-only regression failed before, passed after).
