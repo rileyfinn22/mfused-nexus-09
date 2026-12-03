@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Order shipping address on purchase orders
+- [x] Going forward: every PO auto-fills its ship-to from its order; a PO holding only a location label or blank parts gains the missing pieces from the order; a fully typed different destination stays untouched; a PO that follows the order re-inherits when moved to another order. Seven rollback-only database checks passed.
 - [x] Preserve the entered order address and carry it to new POs; keep inherited addresses current without overwriting explicit PO destinations.
 - [x] Ensure PO screens, downloads, and email attachments use the saved destination; backfill only empty destinations.
 - [x] Four rollback-only database checks passed through the database tool (shell role cannot write orders); eight unit tests passed. Signed-in PO 3318 screen, downloaded PDF, and intercepted email PDF show the saved destination; delayed company-default test preserves typed address. No real email sent.

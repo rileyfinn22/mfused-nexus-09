@@ -176,6 +176,13 @@
       "when": 1796333136805,
       "tag": "0024_preserve_order_shipping_on_vendor_pos",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1796338190542,
+      "tag": "0025_vendor_pos_ship_to_always_filled_from_order",
+      "breakpoints": true
     }
   ]
 }
