@@ -4428,6 +4428,7 @@ export type Database = {
           sheet_completed_at: string | null
           sheet_description: string | null
           ship_to_city: string | null
+          ship_to_from_order: boolean
           ship_to_name: string | null
           ship_to_state: string | null
           ship_to_street: string | null
@@ -4477,6 +4478,7 @@ export type Database = {
           sheet_completed_at?: string | null
           sheet_description?: string | null
           ship_to_city?: string | null
+          ship_to_from_order?: boolean
           ship_to_name?: string | null
           ship_to_state?: string | null
           ship_to_street?: string | null
@@ -4525,6 +4527,7 @@ export type Database = {
           sheet_completed_at?: string | null
           sheet_description?: string | null
           ship_to_city?: string | null
+          ship_to_from_order?: boolean
           ship_to_name?: string | null
           ship_to_state?: string | null
           ship_to_street?: string | null

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Order shipping address on purchase orders
+- [x] Preserve the entered order address and carry it to new POs; keep inherited addresses current without overwriting explicit PO destinations.
+- [x] Ensure PO screens, downloads, and email attachments use the saved destination; backfill only empty destinations.
+- [x] Four rollback-only database checks passed through the database tool (shell role cannot write orders); eight unit tests passed. Signed-in PO 3318 screen, downloaded PDF, and intercepted email PDF show the saved destination; delayed company-default test preserves typed address. No real email sent.
+
 ## Proof notification recipients
 - [x] Add explicit recipient selection with nothing preselected.
 - [x] Validate company-scoped recipients, deploy, and test the signed-in selection flow with actual company recipients; send intercepted, no customer email sent. Eight tests passed; deployed function rejects empty and outside-company selections.

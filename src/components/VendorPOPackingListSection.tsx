@@ -30,6 +30,7 @@ import { format } from "date-fns";
 import jsPDF from "jspdf";
 import { DOC, DOC_COLORS, docTableStyles, drawDetailRows, drawDocumentTitle, drawFooter, drawMasthead, drawPartyBlock, ensureRoom } from "@/lib/pdfDocument";
 import autoTable from "jspdf-autotable";
+import { poShippingAddress } from "@/lib/shippingAddress";
 
 interface PackingListFile {
   id: string;
@@ -297,18 +298,16 @@ export const VendorPOPackingListSection = ({
 
       // ===== DELIVERY ADDRESS + ORDER DETAILS =====
       const detailsStartY = yPos;
-      const street = vendorPO?.ship_to_street || order?.shipping_street || '';
-      const city = vendorPO?.ship_to_city || order?.shipping_city || '';
-      const state = vendorPO?.ship_to_state || order?.shipping_state || '';
-      const zip = vendorPO?.ship_to_zip || order?.shipping_zip || '';
+      const shipTo = poShippingAddress(vendorPO, order);
+      const cityStateZip = [[shipTo.city, shipTo.state].filter(Boolean).join(', '), shipTo.zip].filter(Boolean).join(' ');
 
       // The old layout computed this line`s y as `yPos + street ? 29 : 22`, which
       // concatenates before it tests, so the address always landed at an absolute
       // y of 29 rather than below the name.
       const shipY = drawPartyBlock(doc, margin, yPos, {
         label: 'DELIVERY ADDRESS',
-        name: vendorPO?.ship_to_name || order?.shipping_name || '',
-        lines: [street || null, `${city}, ${state} ${zip}`.trim() || null],
+        name: shipTo.name || '',
+        lines: [shipTo.street || null, cityStateZip || null],
       });
 
       const detY = drawDetailRows(

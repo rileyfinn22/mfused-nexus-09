@@ -259,6 +259,8 @@ const CreateOrder = () => {
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [showAddressDialog, setShowAddressDialog] = useState(false);
   const [addressLoadType, setAddressLoadType] = useState<'shipping' | 'billing'>('shipping');
+  const addressRequest = useRef(0);
+  const shippingEditRevision = useRef(0);
   const [showSaveAddressDialog, setShowSaveAddressDialog] = useState(false);
   const [saveAddressType, setSaveAddressType] = useState<'shipping' | 'billing'>('shipping');
   const [saveAddressName, setSaveAddressName] = useState('');
@@ -547,11 +549,13 @@ const CreateOrder = () => {
       customerName: prev.customerName || companyName,
       customerEmail: prev.customerEmail || defaultShipping?.customer_email || c.email || c.billing_email || "",
       customerPhone: prev.customerPhone || defaultShipping?.customer_phone || c.phone || "",
-      shippingName: prev.shippingName || ship.name,
-      shippingStreet: prev.shippingStreet || ship.street,
-      shippingCity: prev.shippingCity || ship.city,
-      shippingState: prev.shippingState || ship.state,
-      shippingZip: prev.shippingZip || ship.zip,
+      ...([prev.shippingName, prev.shippingStreet, prev.shippingCity, prev.shippingState, prev.shippingZip].some(Boolean) ? {} : {
+        shippingName: ship.name,
+        shippingStreet: ship.street,
+        shippingCity: ship.city,
+        shippingState: ship.state,
+        shippingZip: ship.zip,
+      }),
       billingName: prev.billingName || bill.name,
       billingStreet: prev.billingStreet || bill.street,
       billingCity: prev.billingCity || bill.city,
@@ -827,6 +831,8 @@ const CreateOrder = () => {
   };
 
   const loadCompanyAddresses = async () => {
+    const request = ++addressRequest.current;
+    const shippingRevision = shippingEditRevision.current;
     // Get the selected company details with full address info
     const { data: companyData } = await supabase
       .from('companies')
@@ -843,6 +849,8 @@ const CreateOrder = () => {
       .eq('company_id', selectedCompanyId)
       .order('is_default', { ascending: false });
     
+    if (request !== addressRequest.current) return;
+
     if (!error && data && data.length > 0) {
       // Auto-fill with default addresses or first addresses from customer_addresses
       const defaultShipping = data.find(a => a.address_type === 'shipping' && a.is_default) || 
@@ -856,11 +864,13 @@ const CreateOrder = () => {
           customerName: companyName,
           customerEmail: defaultShipping.customer_email || selectedCompany?.email || "",
           customerPhone: defaultShipping.customer_phone || selectedCompany?.phone || "",
-          shippingName: defaultShipping.name,
-          shippingStreet: defaultShipping.street,
-          shippingCity: defaultShipping.city,
-          shippingState: defaultShipping.state,
-          shippingZip: defaultShipping.zip,
+          ...(shippingRevision === shippingEditRevision.current ? {
+            shippingName: defaultShipping.name,
+            shippingStreet: defaultShipping.street,
+            shippingCity: defaultShipping.city,
+            shippingState: defaultShipping.state,
+            shippingZip: defaultShipping.zip,
+          } : {}),
         }));
       } else if (selectedCompany) {
         // Fall back to company shipping address
@@ -869,11 +879,13 @@ const CreateOrder = () => {
           customerName: companyName,
           customerEmail: selectedCompany.email || "",
           customerPhone: selectedCompany.phone || "",
-          shippingName: companyName,
-          shippingStreet: selectedCompany.shipping_street || "",
-          shippingCity: selectedCompany.shipping_city || "",
-          shippingState: selectedCompany.shipping_state || "",
-          shippingZip: selectedCompany.shipping_zip || "",
+          ...(shippingRevision === shippingEditRevision.current ? {
+            shippingName: selectedCompany.shipping_name || companyName,
+            shippingStreet: [selectedCompany.shipping_street, selectedCompany.shipping_street2].filter(Boolean).join(", "),
+            shippingCity: selectedCompany.shipping_city || "",
+            shippingState: selectedCompany.shipping_state || "",
+            shippingZip: selectedCompany.shipping_zip || "",
+          } : {}),
         }));
       }
 
@@ -906,11 +918,13 @@ const CreateOrder = () => {
         customerName: companyName,
         customerEmail: selectedCompany.email || "",
         customerPhone: selectedCompany.phone || "",
-        shippingName: companyName,
-        shippingStreet: selectedCompany.shipping_street || "",
-        shippingCity: selectedCompany.shipping_city || "",
-        shippingState: selectedCompany.shipping_state || "",
-        shippingZip: selectedCompany.shipping_zip || "",
+        ...(shippingRevision === shippingEditRevision.current ? {
+          shippingName: selectedCompany.shipping_name || companyName,
+          shippingStreet: [selectedCompany.shipping_street, selectedCompany.shipping_street2].filter(Boolean).join(", "),
+          shippingCity: selectedCompany.shipping_city || "",
+          shippingState: selectedCompany.shipping_state || "",
+          shippingZip: selectedCompany.shipping_zip || "",
+        } : {}),
         // Always load billing address - it will be hidden if sameAsBilling is checked
         billingName: companyName,
         billingStreet: selectedCompany.billing_street || "",
@@ -1506,6 +1520,7 @@ const CreateOrder = () => {
 
   const loadAddress = (address: SavedAddress, type: 'shipping' | 'billing') => {
     if (type === 'shipping') {
+      shippingEditRevision.current++;
       setFormData({
         ...formData,
         shippingName: address.name,
@@ -2580,7 +2595,7 @@ const CreateOrder = () => {
                 <Input
                   id="shippingName"
                   value={formData.shippingName}
-                  onChange={(e) => setFormData({ ...formData, shippingName: e.target.value })}
+                  onChange={(e) => { shippingEditRevision.current++; setFormData({ ...formData, shippingName: e.target.value }); }}
                   required
                   className="h-9"
                 />
@@ -2590,7 +2605,7 @@ const CreateOrder = () => {
                 <Input
                   id="shippingStreet"
                   value={formData.shippingStreet}
-                  onChange={(e) => setFormData({ ...formData, shippingStreet: e.target.value })}
+                  onChange={(e) => { shippingEditRevision.current++; setFormData({ ...formData, shippingStreet: e.target.value }); }}
                   required
                   className="h-9"
                 />
@@ -2601,7 +2616,7 @@ const CreateOrder = () => {
                   <Input
                     id="shippingCity"
                     value={formData.shippingCity}
-                    onChange={(e) => setFormData({ ...formData, shippingCity: e.target.value })}
+                    onChange={(e) => { shippingEditRevision.current++; setFormData({ ...formData, shippingCity: e.target.value }); }}
                     required
                     className="h-9"
                   />
@@ -2611,7 +2626,7 @@ const CreateOrder = () => {
                   <Input
                     id="shippingState"
                     value={formData.shippingState}
-                    onChange={(e) => setFormData({ ...formData, shippingState: e.target.value.toUpperCase() })}
+                    onChange={(e) => { shippingEditRevision.current++; setFormData({ ...formData, shippingState: e.target.value.toUpperCase() }); }}
                     maxLength={2}
                     required
                     className="h-9"
@@ -2623,7 +2638,7 @@ const CreateOrder = () => {
                 <Input
                   id="shippingZip"
                   value={formData.shippingZip}
-                  onChange={(e) => setFormData({ ...formData, shippingZip: e.target.value })}
+                  onChange={(e) => { shippingEditRevision.current++; setFormData({ ...formData, shippingZip: e.target.value }); }}
                   required
                   className="h-9"
                 />

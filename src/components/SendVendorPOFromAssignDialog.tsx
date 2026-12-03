@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { pdfItemDescription } from "@/lib/pdfItemText";
+import { poShippingAddress } from "@/lib/shippingAddress";
 import {
   Dialog,
   DialogContent,
@@ -80,7 +81,7 @@ export function SendVendorPOFromAssignDialog({
     try {
       const { data: poData, error: poError } = await supabase
         .from("vendor_pos")
-        .select("*, orders(order_number, customer_name)")
+        .select("*, orders(order_number, customer_name, shipping_name, shipping_street, shipping_city, shipping_state, shipping_zip)")
         .eq("id", vendorPoId)
         .single();
 
@@ -313,15 +314,16 @@ export function SendVendorPOFromAssignDialog({
     yPos = Math.max(vendorY + 6, detY + 8);
 
     // Ship To
-    if (po.ship_to_name) {
+    {
+      const shipTo = poShippingAddress(po, po.orders);
       const cityStateZip = [
-        [po.ship_to_city, po.ship_to_state].filter(Boolean).join(", "),
-        po.ship_to_zip,
+        [shipTo.city, shipTo.state].filter(Boolean).join(", "),
+        shipTo.zip,
       ].filter(Boolean).join(" ");
       yPos = drawPartyBlock(doc, leftColX, yPos, {
         label: "SHIP TO",
-        name: po.ship_to_name,
-        lines: [po.ship_to_street, cityStateZip || null],
+        name: shipTo.name,
+        lines: [shipTo.street, cityStateZip || null],
       }) + 8;
     }
 
