@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { Loader2, Plus } from "lucide-react";
 import {
   Dialog,
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { createCustomerProductOnce } from "@/lib/customerProductRequest";
 import { useToast } from "@/hooks/use-toast";
 import type { ProductBrand } from "@/hooks/useBrandFilter";
 import type { OrderPickerConfig } from "@/hooks/useCompanyPortalFeatures";
@@ -66,6 +67,8 @@ export function CustomerAddProductDialog({
   const [kind, setKind] = useState("");
   const [description, setDescription] = useState("");
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
+  const requestIds = useRef(new Map<string, string>());
 
   const kindForType = (productType: string | null | undefined) => {
     const t = (productType || "").toLowerCase();
@@ -76,6 +79,7 @@ export function CustomerAddProductDialog({
 
   useEffect(() => {
     if (!open) {
+      requestIds.current.clear();
       setName("");
       setBrandId("");
       setNewBrandName("");
@@ -98,7 +102,8 @@ export function CustomerAddProductDialog({
     (wantsNewBrand ? newBrandName.trim().length > 0 : brandId !== "");
 
   const handleSave = async () => {
-    if (!canSave) return;
+    if (!canSave || inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
     try {
       let resolvedBrandId = brandId;
@@ -120,15 +125,14 @@ export function CustomerAddProductDialog({
       const group = config.groups.find((g) => g.key === kind);
       const productType = group ? group.product_types[0] ?? null : null;
 
-      const { error } = await supabase.rpc("create_customer_product", {
+      await createCustomerProductOnce({
         p_company_id: companyId,
         p_name: name.trim(),
         p_brand_id: resolvedBrandId,
         p_product_type: productType,
         p_description: description.trim() || null,
         p_template_id: template?.id ?? null,
-      });
-      if (error) throw error;
+      }, requestIds.current);
 
       toast({
         title: "Product added",
@@ -143,6 +147,7 @@ export function CustomerAddProductDialog({
         variant: "destructive",
       });
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };

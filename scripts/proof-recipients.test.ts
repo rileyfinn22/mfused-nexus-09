@@ -16,3 +16,12 @@ describe('Proof notification recipient selection', () => {
     expect(selectProofRecipients([' Carrie@example.com ', 'carrie@example.com'], ['carrie@example.com'])).toEqual(['carrie@example.com']);
   });
 });
+import { DEFAULT_PROOF_MESSAGE, validateArtworkMessage } from '../supabase/functions/send-proof-notification/message';
+describe('Artwork email messages', () => {
+  it('keeps the standard proof message when staff do not edit it', () => {
+    expect(validateArtworkMessage('proof', undefined)).toBe(DEFAULT_PROOF_MESSAGE);
+  });
+  it('requires a written question', () => {
+    expect(() => validateArtworkMessage('question', '  ')).toThrow();
+  });
+});

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { FolderPlus, Loader2, Plus } from "lucide-react";
 import {
   Dialog,
@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
+import { createCustomerProductOnce } from "@/lib/customerProductRequest";
 import { useToast } from "@/hooks/use-toast";
 import type { ProductBrand } from "@/hooks/useBrandFilter";
 import { orderPickerGroupKey, type OrderPickerConfig } from "@/hooks/useCompanyPortalFeatures";
@@ -63,9 +64,12 @@ export function CustomerAddFolderDialog({
   const [folderNameTouched, setFolderNameTouched] = useState(false);
   const [namesText, setNamesText] = useState("");
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
+  const requestIds = useRef(new Map<string, string>());
 
   useEffect(() => {
     if (!open) {
+      requestIds.current.clear();
       setBrandId("");
       setNewBrandName("");
       setKind("");
@@ -122,7 +126,8 @@ export function CustomerAddFolderDialog({
     (existingFolder && !isOther ? true : folderName.trim().length > 0);
 
   const handleSave = async () => {
-    if (!canSave) return;
+    if (!canSave || inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
     try {
       let resolvedBrandId = brandId;
@@ -172,15 +177,16 @@ export function CustomerAddFolderDialog({
 
       const failed: string[] = [];
       for (const n of names) {
-        const { error } = await supabase.rpc("create_customer_product", {
-          p_company_id: companyId,
-          p_name: n,
-          p_brand_id: resolvedBrandId,
-          p_product_type: productType,
-          p_description: null,
-          p_template_id: folderId,
-        });
-        if (error) {
+        try {
+          await createCustomerProductOnce({
+            p_company_id: companyId,
+            p_name: n,
+            p_brand_id: resolvedBrandId,
+            p_product_type: productType,
+            p_description: null,
+            p_template_id: folderId,
+          }, requestIds.current);
+        } catch (error) {
           console.error("Could not add product", n, error);
           failed.push(n);
         }
@@ -204,6 +210,7 @@ export function CustomerAddFolderDialog({
         variant: "destructive",
       });
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };

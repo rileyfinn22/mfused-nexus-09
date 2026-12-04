@@ -68,6 +68,8 @@ import { cn } from "@/lib/utils";
 import PdfThumbnail from "@/components/PdfThumbnail";
 import { FileArchive, FileCode, AlertCircle } from "lucide-react";
 import JSZip from "jszip";
+import { ArtworkMessageDialog } from "@/components/ArtworkMessageDialog";
+import { ArtworkMessageHistory } from "@/components/ArtworkMessageHistory";
 
 interface ProductTemplate {
   id: string;
@@ -226,13 +228,9 @@ const Artwork = () => {
   
   // Download zip loading state
   const [downloadingZip, setDownloadingZip] = useState(false);
-  const [notifyingCustomer, setNotifyingCustomer] = useState(false);
   const [proofRecipientsOpen, setProofRecipientsOpen] = useState(false);
-  const [proofRecipientsLoading, setProofRecipientsLoading] = useState(false);
-  const [proofRecipientsError, setProofRecipientsError] = useState("");
-  const [proofRecipientEmails, setProofRecipientEmails] = useState<string[]>([]);
-  const [selectedProofEmails, setSelectedProofEmails] = useState<string[]>([]);
-  
+  const [messageRefresh, setMessageRefresh] = useState(0);
+
   // Dialogs
   const [uploadDialogOpen, setUploadDialogOpen] = useState(false);
   const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = useState(false);
@@ -1190,62 +1188,6 @@ const Artwork = () => {
     return null;
   };
 
-  const openProofRecipients = async () => {
-    if (!selectedProduct) return;
-    setProofRecipientsOpen(true);
-    setProofRecipientsLoading(true);
-    setProofRecipientsError("");
-    setProofRecipientEmails([]);
-    setSelectedProofEmails([]);
-    try {
-      const { data, error } = await supabase.functions.invoke('send-proof-notification', {
-        body: { product_id: selectedProduct.id, action: 'list_recipients' },
-      });
-      if (error) {
-        const details = await error.context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message);
-      }
-      if (data?.error) throw new Error(data.error);
-      setProofRecipientEmails(data?.recipients ?? []);
-    } catch (e) {
-      setProofRecipientsError((e as Error).message || "Could not load recipients");
-    } finally {
-      setProofRecipientsLoading(false);
-    }
-  };
-
-  // The server checks the selection against this product's company before sending.
-  const handleNotifyCustomer = async () => {
-    if (!selectedProduct || notifyingCustomer || selectedProofEmails.length === 0) return;
-    setNotifyingCustomer(true);
-    try {
-      const { data, error } = await supabase.functions.invoke('send-proof-notification', {
-        body: { product_id: selectedProduct.id, action: 'send', recipient_emails: selectedProofEmails },
-      });
-      if (error) {
-        const details = await error.context?.json?.().catch(() => null);
-        throw new Error(details?.error || error.message);
-      }
-      if (data?.error) throw new Error(data.error);
-      setProofRecipientsOpen(false);
-      const sentAt = new Date().toISOString();
-      setSelectedProduct((prev) => (prev ? { ...prev, proof_notified_at: sentAt } : prev));
-      toast({
-        title: "Customer notified",
-        description: `Proof review email sent to ${data?.recipients ?? 0} recipient${data?.recipients === 1 ? "" : "s"}.`,
-      });
-    } catch (e) {
-      console.error('Proof notification failed:', e);
-      toast({
-        title: "Could not notify customer",
-        description: (e as Error)?.message || "Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setNotifyingCustomer(false);
-    }
-  };
-
   // Get all artwork stats
   const totalArtwork = Object.values(artworkCounts).reduce((sum, c) => sum + c.total, 0);
   const approvedArtwork = Object.values(artworkCounts).reduce((sum, c) => sum + c.approved, 0);
@@ -1273,36 +1215,11 @@ const Artwork = () => {
   if (selectedProduct) {
     return (
       <div className="space-y-6">
-        <Dialog open={proofRecipientsOpen} onOpenChange={(open) => { if (!notifyingCustomer) setProofRecipientsOpen(open); }}>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Notify customer</DialogTitle>
-              <DialogDescription>Proofs ready: {getDisplayName(selectedProduct.name)}</DialogDescription>
-            </DialogHeader>
-            {proofRecipientsLoading ? (
-              <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading recipients…</p>
-            ) : proofRecipientsError ? (
-              <div className="space-y-3"><p role="alert" className="text-sm text-destructive">{proofRecipientsError}</p><Button variant="outline" onClick={openProofRecipients}>Try again</Button></div>
-            ) : (
-              <div className="max-h-72 overflow-y-auto space-y-3">
-                <Label>Recipients</Label>
-                {proofRecipientEmails.map((email) => (
-                  <label key={email} className="flex items-start gap-3 text-sm cursor-pointer">
-                    <Checkbox aria-label={email} checked={selectedProofEmails.includes(email)} disabled={notifyingCustomer} onCheckedChange={(checked) => setSelectedProofEmails((prev) => checked === true ? [...prev, email] : prev.filter((value) => value !== email))} />
-                    <span className="break-all">{email}</span>
-                  </label>
-                ))}
-              </div>
-            )}
-            <div className="flex justify-end gap-2">
-              <Button variant="outline" disabled={notifyingCustomer} onClick={() => setProofRecipientsOpen(false)}>Cancel</Button>
-              <Button onClick={handleNotifyCustomer} disabled={notifyingCustomer || proofRecipientsLoading || !!proofRecipientsError || selectedProofEmails.length === 0}>
-                {notifyingCustomer ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}
-                Send email{selectedProofEmails.length > 0 ? ` (${selectedProofEmails.length})` : ''}
-              </Button>
-            </div>
-          </DialogContent>
-        </Dialog>
+        <ArtworkMessageDialog open={proofRecipientsOpen} onOpenChange={setProofRecipientsOpen} product={selectedProduct} type="proof" onSent={() => {
+          setSelectedProduct(prev => prev ? { ...prev, proof_notified_at: new Date().toISOString() } : prev);
+          setMessageRefresh(value => value + 1);
+        }} />
+        <ArtworkMessageHistory productId={selectedProduct.id} refreshKey={messageRefresh} />
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -1335,15 +1252,11 @@ const Artwork = () => {
             {isVibeAdmin && (
               <Button
                 variant="outline"
-                onClick={openProofRecipients}
-                disabled={notifyingCustomer || artworkFiles.length === 0}
+                onClick={() => setProofRecipientsOpen(true)}
+                disabled={artworkFiles.length === 0}
                 title={artworkFiles.length === 0 ? "Upload a proof first" : "Email the customer that proofs are ready to review"}
               >
-                {notifyingCustomer ? (
-                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                ) : (
-                  <Mail className="h-4 w-4 mr-2" />
-                )}
+                <Mail className="h-4 w-4 mr-2" />
                 Notify customer
               </Button>
             )}

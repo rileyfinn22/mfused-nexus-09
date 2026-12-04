@@ -294,7 +294,7 @@ const BulkArtworkUploadDialog = ({
             previewUrl = await createFlatArtworkPreviewFromArtwork({
               artworkUrl: publicUrl,
               filename: match.filename,
-              sku: match.selectedSku!,
+              sku: match.selectedSku || "",
               contextLabel: match.filename,
             });
           } catch (e) {
@@ -306,7 +306,7 @@ const BulkArtworkUploadDialog = ({
         const { error: insertError } = await supabase
           .from('artwork_files')
           .insert({
-            sku: match.selectedSku!.toUpperCase(),
+            sku: match.selectedSku,
             artwork_url: publicUrl,
             preview_url: previewUrl,
             filename: match.filename,

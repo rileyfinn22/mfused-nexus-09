@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { Loader2, Plus } from "lucide-react";
 import {
   Dialog,
@@ -11,7 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { supabase } from "@/integrations/supabase/client";
+import { createCustomerProductOnce } from "@/lib/customerProductRequest";
 import { useToast } from "@/hooks/use-toast";
 import type { CustomerAddProductTemplate } from "@/components/CustomerAddProductDialog";
 
@@ -32,9 +32,11 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
   const { toast } = useToast();
   const [text, setText] = useState("");
   const [saving, setSaving] = useState(false);
+  const inFlight = useRef(false);
+  const requestIds = useRef(new Map<string, string>());
 
   useEffect(() => {
-    if (!open) setText("");
+    if (!open) { setText(""); requestIds.current.clear(); }
   }, [open]);
 
   const names = useMemo(
@@ -54,20 +56,22 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
     n.toLowerCase().startsWith(template.name.toLowerCase()) ? n : `${template.name} - ${n}`;
 
   const handleAdd = async () => {
-    if (names.length === 0 || !template.brand_id) return;
+    if (names.length === 0 || !template.brand_id || inFlight.current) return;
+    inFlight.current = true;
     setSaving(true);
     const failed: string[] = [];
     try {
       for (const n of names) {
-        const { error } = await supabase.rpc("create_customer_product", {
-          p_company_id: companyId,
-          p_name: n,
-          p_brand_id: template.brand_id,
-          p_product_type: template.product_type,
-          p_description: null,
-          p_template_id: template.id,
-        });
-        if (error) {
+        try {
+          await createCustomerProductOnce({
+            p_company_id: companyId,
+            p_name: n,
+            p_brand_id: template.brand_id,
+            p_product_type: template.product_type,
+            p_description: null,
+            p_template_id: template.id,
+          }, requestIds.current);
+        } catch (error) {
           console.error("Quick add failed for", n, error);
           failed.push(n);
         }
@@ -79,12 +83,14 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
           description: failed.length ? `Could not add: ${failed.join(", ")}` : "VibePKG will add pricing and specs on their side.",
           variant: failed.length ? "destructive" : undefined,
         });
-        onOpenChange(false);
+        if (failed.length) setText(failed.join('\n'));
+        else onOpenChange(false);
         onCreated();
       } else {
         toast({ title: "Could not add products", description: "Please try again.", variant: "destructive" });
       }
     } finally {
+      inFlight.current = false;
       setSaving(false);
     }
   };

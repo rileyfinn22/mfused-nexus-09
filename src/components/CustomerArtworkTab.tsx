@@ -49,6 +49,9 @@ import { EmptyState } from "@/components/layout/EmptyState";
 import { KindSelect } from "@/components/KindSelect";
 import { useCompanyPortalFeatures } from "@/hooks/useCompanyPortalFeatures";
 import { useKindFilter } from "@/hooks/useKindFilter";
+import { ArtworkMessageDialog } from "@/components/ArtworkMessageDialog";
+import { ArtworkMessageHistory } from "@/components/ArtworkMessageHistory";
+import { MessageSquare } from "lucide-react";
 
 interface ProductTemplate {
   id: string;
@@ -147,6 +150,8 @@ export function CustomerArtworkTab({
   const [bulkUploadDialogOpen, setBulkUploadDialogOpen] = useState(false);
   const [previewDialogOpen, setPreviewDialogOpen] = useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [questionFile, setQuestionFile] = useState<ArtworkFile | null>(null);
+  const [messageRefresh, setMessageRefresh] = useState(0);
   const [editThumbnailDialogOpen, setEditThumbnailDialogOpen] = useState(false);
   const [selectedFile, setSelectedFile] = useState<ArtworkFile | null>(null);
   const [newThumbnailFile, setNewThumbnailFile] = useState<File | null>(null);
@@ -953,6 +958,9 @@ export function CustomerArtworkTab({
                     </Button>
                   </div>
 
+                  {isVibeAdmin && <Button variant="outline" size="sm" className="w-full" onClick={(e) => { e.stopPropagation(); setQuestionFile(file); }}>
+                    <MessageSquare className="h-4 w-4 mr-1" />Ask a question
+                  </Button>}
                   {isVibeAdmin && (
                     <Button
                       variant="outline"
@@ -987,6 +995,9 @@ export function CustomerArtworkTab({
             ))}
           </div>
         )}
+
+        {questionFile && <ArtworkMessageDialog open onOpenChange={(open) => { if (!open) setQuestionFile(null); }} product={selectedProduct} artwork={questionFile} type="question" onSent={() => setMessageRefresh(value => value + 1)} />}
+        <ArtworkMessageHistory productId={selectedProduct.id} refreshKey={messageRefresh} />
 
         {rejectedForSku.length > 0 && (
           <Card className="p-4 border-destructive/30">

@@ -183,6 +183,27 @@
       "when": 1796338190542,
       "tag": "0025_vendor_pos_ship_to_always_filled_from_order",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1796357489986,
+      "tag": "0026_artwork_message_history",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1796357632833,
+      "tag": "0027_idempotent_customer_product_requests",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1796357940866,
+      "tag": "0028_artwork_auxiliary_product_delete_behavior",
+      "breakpoints": true
     }
   ]
 }

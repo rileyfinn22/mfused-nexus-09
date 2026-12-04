@@ -111,6 +111,71 @@ export type Database = {
           },
         ]
       }
+      artwork_messages: {
+        Row: {
+          artwork_id: string | null
+          company_id: string
+          created_at: string
+          id: string
+          message: string
+          message_type: string
+          product_id: string
+          recipient_emails: string[]
+          sender_email: string
+          sender_id: string
+          subject: string
+        }
+        ComputedFields: never
+        Insert: {
+          artwork_id?: string | null
+          company_id: string
+          created_at?: string
+          id?: string
+          message: string
+          message_type: string
+          product_id: string
+          recipient_emails: string[]
+          sender_email: string
+          sender_id: string
+          subject: string
+        }
+        Update: {
+          artwork_id?: string | null
+          company_id?: string
+          created_at?: string
+          id?: string
+          message?: string
+          message_type?: string
+          product_id?: string
+          recipient_emails?: string[]
+          sender_email?: string
+          sender_id?: string
+          subject?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "artwork_messages_artwork_id_fkey"
+            columns: ["artwork_id"]
+            isOneToOne: false
+            referencedRelation: "artwork_files"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artwork_messages_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "artwork_messages_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_channel_members: {
         Row: {
           channel_id: string
@@ -629,6 +694,49 @@ export type Database = {
           zip?: string
         }
         Relationships: []
+      }
+      customer_product_requests: {
+        Row: {
+          company_id: string
+          created_at: string
+          product_id: string
+          request_id: string
+          request_payload: NonNullable<Json>
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          product_id: string
+          request_id: string
+          request_payload: NonNullable<Json>
+          user_id: string
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          product_id?: string
+          request_id?: string
+          request_payload?: NonNullable<Json>
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_product_requests_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "customer_product_requests_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       design_saves: {
         Row: {
@@ -4944,6 +5052,18 @@ export type Database = {
           p_description?: string
           p_name: string
           p_product_type?: string
+          p_template_id?: string
+        }
+        Returns: string
+      }
+      create_customer_product_once: {
+        Args: {
+          p_brand_id: string
+          p_company_id: string
+          p_description?: string
+          p_name: string
+          p_product_type?: string
+          p_request_id: string
           p_template_id?: string
         }
         Returns: string

@@ -29,3 +29,9 @@
 - [x] "Notify customer" button on proofs view → send-proof-notification edge function emails company users, records proof_notified_at
 - [x] Migration 0019_customer_product_flow applied; functions deployed
 - [x] Verified: RPC happy path + duplicate rejection via REST; Playwright staff view shows specs card + button (did not click Notify — would email real customers)
+
+## Artwork correspondence and linking
+- [x] Ask customer questions without rejecting art, with selected recipients, reply-to sender, and company-scoped message history.
+- [x] Edit proof notification subject/message and retain explicit recipient selection; no recipients preselected and no automatic CC/BCC.
+- [x] Prevent repeat-request duplicate placeholders across customer creation dialogs; fix Edit Product overwriting the SKU before artwork rekeying and bulk upload changing SKU case. Existing duplicates/orphaned records are not automatically merged or reassigned.
+- [x] User clarified selected-only artwork delivery, not removing Gmail or changing internal alerts. Eleven unit checks and rollback-only database checks passed. Signed-in question/proof dialogs verified with real company recipients, sends intercepted to avoid emailing customers; live function rejects empty/outside-company recipients. Mobile dialog checked. A real temporary product retry and SKU-save/readback retained its artwork; test data removed.

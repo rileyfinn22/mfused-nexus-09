@@ -14,6 +14,7 @@ import { FileImage, CheckCircle, Clock, Eye, Upload, Trash2 } from "lucide-react
 import AddArtworkDialog from "@/components/AddArtworkDialog";
 import SignedImage from "@/components/SignedImage";
 import { ConvertProductToTemplateButton } from "@/components/ConvertProductToTemplateButton";
+import { rekeyProduct } from "@/lib/rekeyProduct";
 
 const EditProduct = () => {
   const navigate = useNavigate();
@@ -80,13 +81,13 @@ const EditProduct = () => {
   }, [formData.description]);
 
   useEffect(() => {
-    // Fetch artwork files when item_id changes
-    if (formData.item_id) {
-      fetchArtworkFiles(formData.item_id);
+    // Keep showing saved artwork while staff type a new SKU.
+    if (originalItemId && productCompanyId) {
+      fetchArtworkFiles(originalItemId);
     } else {
       setArtworkFiles([]);
     }
-  }, [formData.item_id]);
+  }, [originalItemId, productCompanyId]);
 
   const fetchProduct = async () => {
     try {
@@ -163,7 +164,7 @@ const EditProduct = () => {
   };
 
   const fetchArtworkFiles = async (itemId: string) => {
-    if (!itemId) {
+    if (!itemId || !productCompanyId) {
       setArtworkFiles([]);
       return;
     }
@@ -173,6 +174,7 @@ const EditProduct = () => {
         .from('artwork_files')
         .select('*')
         .eq('sku', itemId)
+        .eq('company_id', productCompanyId)
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -209,7 +211,7 @@ const EditProduct = () => {
       if (error) throw error;
 
       toast.success("Artwork deleted");
-      fetchArtworkFiles(formData.item_id);
+      fetchArtworkFiles(originalItemId);
     } catch (error) {
       console.error('Error deleting artwork:', error);
       toast.error("Failed to delete artwork");
@@ -218,13 +220,17 @@ const EditProduct = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!id || saving) return;
     setSaving(true);
 
     try {
+      // Rekey before updating other fields: never overwrite the old SKU before the
+      // atomic RPC has relinked its artwork and checked for duplicate SKUs.
+      const newItemId = await rekeyProduct(id, originalItemId, formData.item_id);
+      setOriginalItemId(newItemId);
       const { error } = await supabase
         .from('products')
         .update({
-          item_id: formData.item_id || null,
           customer_item_id: formData.customer_item_id || null,
           product_type: formData.product_type,
           name: formData.name,
@@ -249,24 +255,11 @@ const EditProduct = () => {
 
       if (costError) throw costError;
 
-      // If the SKU (item_id) changed, re-link existing artwork files so they stay attached.
-      // Goes through rekey_product_sku: one transaction, scoped to this company, and it
-      // refuses a SKU already used by another product.
-      const newItemId = formData.item_id?.trim() || "";
-      if (originalItemId && newItemId && originalItemId !== newItemId) {
-        const { error: rekeyError } = await supabase.rpc('rekey_product_sku', {
-          p_product_id: id,
-          p_new_sku: newItemId,
-        });
-        if (rekeyError) throw rekeyError;
-        setOriginalItemId(newItemId);
-      }
-
       toast.success("Product updated successfully");
       navigate(productsListPath, { replace: true });
     } catch (error) {
       console.error('Error updating product:', error);
-      toast.error("Failed to update product");
+      toast.error(error instanceof Error ? error.message : (error as { message?: string })?.message || "Failed to update product");
     } finally {
       setSaving(false);
     }
@@ -606,8 +599,8 @@ const EditProduct = () => {
         <AddArtworkDialog
           open={addArtworkOpen}
           onOpenChange={setAddArtworkOpen}
-          onSuccess={() => fetchArtworkFiles(formData.item_id)}
-          defaultSku={formData.item_id}
+          onSuccess={() => fetchArtworkFiles(originalItemId)}
+          defaultSku={originalItemId}
           defaultProductId={id}
           restrictToCompany={productCompanyId || undefined}
           defaultArtworkType={isVibeAdmin ? 'vibe_proof' : 'customer'}
