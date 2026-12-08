@@ -237,7 +237,7 @@ const AddArtworkDialog = ({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
+      <DialogContent className="max-w-lg max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Art</DialogTitle>
           <DialogDescription>
@@ -403,12 +403,16 @@ const AddArtworkDialog = ({
 
           {/* Notes */}
           <div className="space-y-2">
-            <Label htmlFor="notes">Notes</Label>
+            <Label htmlFor="notes">Size, specs &amp; notes (optional)</Label>
+            <p id="artwork-specs-help" className="text-xs text-muted-foreground">
+              Please include the correct finished size and units (inches or mm), material, colors, finish (such as metallic), and any other relevant artwork or printing details. For multiple files, note any differences by filename.
+            </p>
             <Textarea
               id="notes"
               value={formData.notes}
               onChange={(e) => setFormData(prev => ({ ...prev, notes: e.target.value }))}
-              placeholder="Add any notes about this artwork..."
+              placeholder="e.g. 3 × 5 inches, matte finish, metallic gold areas. Add special printing requirements or changes from previous art."
+              aria-describedby="artwork-specs-help"
               rows={3}
             />
           </div>

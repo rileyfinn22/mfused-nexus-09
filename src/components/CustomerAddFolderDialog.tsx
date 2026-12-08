@@ -63,6 +63,7 @@ export function CustomerAddFolderDialog({
   const [folderName, setFolderName] = useState("");
   const [folderNameTouched, setFolderNameTouched] = useState(false);
   const [namesText, setNamesText] = useState("");
+  const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
   const requestIds = useRef(new Map<string, string>());
@@ -76,6 +77,7 @@ export function CustomerAddFolderDialog({
       setFolderName("");
       setFolderNameTouched(false);
       setNamesText("");
+      setNotes("");
     }
   }, [open]);
 
@@ -169,7 +171,7 @@ export function CustomerAddFolderDialog({
           p_name: folderName.trim(),
           p_brand_id: resolvedBrandId,
           p_product_type: productType,
-          p_description: null,
+          p_description: notes.trim() || null,
         });
         if (error) throw error;
         folderId = data as string;
@@ -183,7 +185,7 @@ export function CustomerAddFolderDialog({
             p_name: n,
             p_brand_id: resolvedBrandId,
             p_product_type: productType,
-            p_description: null,
+            p_description: notes.trim() || null,
             p_template_id: folderId,
           }, requestIds.current);
         } catch (error) {
@@ -217,7 +219,7 @@ export function CustomerAddFolderDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add products</DialogTitle>
           <DialogDescription>
@@ -332,6 +334,15 @@ export function CustomerAddFolderDialog({
               </p>
             )}
           </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label htmlFor="cust-folder-specs">Size, specs &amp; notes (optional)</Label>
+          <p id="cust-folder-specs-help" className="text-xs text-muted-foreground">
+            Please include the correct finished size and units (inches or mm), material, colors, finish (such as metallic), and any other relevant details. These notes apply to all products listed; name any product with different specs.
+          </p>
+          <Textarea id="cust-folder-specs" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
+            aria-describedby="cust-folder-specs-help" placeholder="e.g. All boxes: 2 × 2 × 4 inches, matte finish. Add special requirements here." />
         </div>
 
         <DialogFooter>

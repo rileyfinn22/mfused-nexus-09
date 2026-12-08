@@ -229,12 +229,16 @@ export function CustomerAddProductDialog({
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cust-product-description">Specs / notes (optional)</Label>
+            <Label htmlFor="cust-product-description">Size, specs &amp; notes (optional)</Label>
+            <p id="cust-product-specs-help" className="text-xs text-muted-foreground">
+              Please include the correct finished size and units (inches or mm), material, colors, finish (such as metallic), and any other relevant details you know.
+            </p>
             <Textarea
               id="cust-product-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Size, material, finish, colors — anything VibePKG should know. You can skip this and we'll fill it in."
+              placeholder="e.g. 3 × 5 inches, matte pouch, metallic gold logo. Add any special requirements or reference details."
+              aria-describedby="cust-product-specs-help"
               rows={4}
             />
           </div>

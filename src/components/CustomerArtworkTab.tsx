@@ -174,6 +174,8 @@ export function CustomerArtworkTab({
   // "+" was clicked is remembered until the file dialog comes back.
   const tileFileInputRef = useRef<HTMLInputElement>(null);
   const [tileUploadTarget, setTileUploadTarget] = useState<Product | null>(null);
+  const [tileUploadFile, setTileUploadFile] = useState<File | null>(null);
+  const [tileUploadNotes, setTileUploadNotes] = useState("");
   const [uploadingProductId, setUploadingProductId] = useState<string | null>(null);
 
   const startTileUpload = (product: Product) => {
@@ -192,8 +194,15 @@ export function CustomerArtworkTab({
     }
   };
 
-  const handleTileFileChosen = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleTileFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (!file || !tileUploadTarget?.item_id) return;
+    setTileUploadNotes("");
+    setTileUploadFile(file);
+  };
+
+  const uploadTileFile = async () => {
+    const file = tileUploadFile;
     const product = tileUploadTarget;
     if (!file || !product?.item_id) return;
     setUploadingProductId(product.id);
@@ -203,6 +212,7 @@ export function CustomerArtworkTab({
         sku: product.item_id,
         companyId: product.company_id,
         artworkType: "customer",
+        notes: tileUploadNotes.trim() || undefined,
       });
       toast({ title: "Artwork added", description: `${file.name} attached to ${product.item_id}` });
       handleUploadSuccess();
@@ -212,16 +222,45 @@ export function CustomerArtworkTab({
     } finally {
       setUploadingProductId(null);
       setTileUploadTarget(null);
+      setTileUploadFile(null);
+      setTileUploadNotes("");
     }
   };
 
   const tileFileInput = (
+    <>
     <input
       ref={tileFileInputRef}
       type="file"
       className="hidden"
       onChange={handleTileFileChosen}
     />
+    <Dialog open={!!tileUploadFile} onOpenChange={(open) => {
+      if (!open && !uploadingProductId) { setTileUploadFile(null); setTileUploadTarget(null); setTileUploadNotes(""); }
+    }}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Artwork details</DialogTitle>
+          <DialogDescription>{tileUploadFile?.name} — {tileUploadTarget?.name}</DialogDescription>
+        </DialogHeader>
+        <div className="space-y-2">
+          <Label htmlFor="tile-artwork-specs">Size, specs &amp; notes (optional)</Label>
+          <p id="tile-artwork-specs-help" className="text-xs text-muted-foreground">
+            Please include the correct finished size and units (inches or mm), material, colors, finish (such as metallic), and any other relevant artwork or printing details.
+          </p>
+          <Textarea id="tile-artwork-specs" value={tileUploadNotes} onChange={(e) => setTileUploadNotes(e.target.value)} rows={4}
+            aria-describedby="tile-artwork-specs-help" disabled={!!uploadingProductId}
+            placeholder="e.g. 3 × 5 inches, matte finish, metallic gold logo. Add special requirements or changes here." />
+        </div>
+        <div className="flex justify-end gap-2">
+          <Button variant="outline" disabled={!!uploadingProductId} onClick={() => { setTileUploadFile(null); setTileUploadTarget(null); }}>Cancel</Button>
+          <Button disabled={!!uploadingProductId} onClick={uploadTileFile}>
+            {uploadingProductId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}Upload File
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+    </>
   );
 
   const tileAddButton = (product: Product, className = "absolute bottom-2 right-2") => (

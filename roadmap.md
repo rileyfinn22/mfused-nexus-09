@@ -1,5 +1,9 @@
 # Roadmap
 
+## Customer size and specification notes
+- [x] Add optional, clearly prompted size/specification notes to individual and batch product creation and artwork upload, including the quick file picker; save through existing description/notes fields.
+- [x] Signed-in artwork dialog shows size/specification guidance and accepts notes; five product request/SKU regression checks passed and compilation is clean. Batch descriptions and quick-upload notes use existing save paths; no real customer products, uploads, or emails created during verification.
+
 ## Order shipping address on purchase orders
 - [x] Going forward: every PO auto-fills its ship-to from its order; a PO holding only a location label or blank parts gains the missing pieces from the order; a fully typed different destination stays untouched; a PO that follows the order re-inherits when moved to another order. Seven rollback-only database checks passed.
 - [x] Preserve the entered order address and carry it to new POs; keep inherited addresses current without overwriting explicit PO destinations.

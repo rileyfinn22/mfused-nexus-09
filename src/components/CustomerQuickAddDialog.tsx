@@ -31,12 +31,13 @@ interface CustomerQuickAddDialogProps {
 export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template, onCreated }: CustomerQuickAddDialogProps) {
   const { toast } = useToast();
   const [text, setText] = useState("");
+  const [notes, setNotes] = useState("");
   const [saving, setSaving] = useState(false);
   const inFlight = useRef(false);
   const requestIds = useRef(new Map<string, string>());
 
   useEffect(() => {
-    if (!open) { setText(""); requestIds.current.clear(); }
+    if (!open) { setText(""); setNotes(""); requestIds.current.clear(); }
   }, [open]);
 
   const names = useMemo(
@@ -68,7 +69,7 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
             p_name: n,
             p_brand_id: template.brand_id,
             p_product_type: template.product_type,
-            p_description: null,
+            p_description: notes.trim() || null,
             p_template_id: template.id,
           }, requestIds.current);
         } catch (error) {
@@ -97,7 +98,7 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Quick add to {template.name}</DialogTitle>
           <DialogDescription>
@@ -119,6 +120,14 @@ export function CustomerQuickAddDialog({ open, onOpenChange, companyId, template
                 rows={6}
                 autoFocus
               />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="cust-quick-specs">Size, specs &amp; notes (optional)</Label>
+              <p id="cust-quick-specs-help" className="text-xs text-muted-foreground">
+                Please include the correct finished size and units (inches or mm), material, colors, finish (such as metallic), and any other relevant details. These notes apply to all products listed; name any product with different specs.
+              </p>
+              <Textarea id="cust-quick-specs" value={notes} onChange={(e) => setNotes(e.target.value)} rows={3}
+                aria-describedby="cust-quick-specs-help" placeholder="e.g. All labels: 2 × 3 inches, matte finish. Blue: metallic silver logo." />
             </div>
             {names.length > 0 && (
               <div className="rounded-md border bg-muted/30 p-3 text-xs space-y-1 max-h-40 overflow-y-auto">
