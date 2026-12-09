@@ -1,0 +1,48 @@
+{
+  "version": 1,
+  "run_id": "01a25ceb-8699-7ae5-aa2b-8d04628ff5e8",
+  "refreshed_at": "2026-12-09T22:30:00.714789837Z",
+  "period": "Dec 2 – Dec 9, 2026",
+  "window": {
+    "from": "2026-12-02",
+    "to": "2026-12-09",
+    "visits": 155
+  },
+  "reports": [],
+  "steps": [
+    {
+      "id": "alert-team-on-proof-approval",
+      "title": "Tell the team when a brand approves a proof",
+      "status": "open",
+      "problem": "The team can't see when a brand approves a proof",
+      "cause": "When a brand approves artwork in the portal, no email or bell alert goes to the team, so production can wait on an approval nobody saw.",
+      "kind": "feature",
+      "target": {
+        "metric": "Customer orders marked delivered each week",
+        "window_days": 28
+      },
+      "cta": "Alert the team on approvals",
+      "change": "Send the bell and email alert used for new customer art when a brand approves, so the team starts printing.",
+      "message": "When a brand approves a proof on the Artwork page, the team gets no bell or email alert today, while customer uploads already send one. Please alert the team the same way when a brand approves artwork, naming the company, product and who approved it, so production can start right away. This is step alert-team-on-proof-approval in .lovable/north-star/next-steps.json.",
+      "journey_step": "Artwork and proofs",
+      "context": "Code: approving artwork on the Artwork page only saves the approval; the team alert function handles customer uploads, rejections, submitted orders and vendor updates, but has no approval alert. Visits Dec 2–9: 155 (none looked automated); 55 opened the Artwork page. The order's Proof Approved stage is still set by hand by staff."
+    },
+    {
+      "id": "mark-order-delivered-on-arrival",
+      "title": "Mark the order delivered when its shipment arrives",
+      "status": "open",
+      "problem": "Brands can't see an order as delivered once its truck arrives",
+      "cause": "Setting the final truck or parcel to Delivered on a vendor order leaves the customer's order in its earlier stage, so it shows as not delivered until staff change it by hand.",
+      "kind": "change",
+      "target": {
+        "metric": "Customer orders marked delivered each week",
+        "window_days": 28
+      },
+      "cta": "Mark orders delivered",
+      "change": "Complete the order's Delivered stage when its last shipment is set to Delivered, so brands see it arrived.",
+      "message": "When staff or a vendor set the final truck or parcel of a vendor order to Delivered, the customer's order stays in its earlier stage until someone marks Delivered by hand. Please complete the order's Delivered stage automatically when its last shipment is marked delivered, using the delivered date entered, and ask me whether orders split across several vendor orders should wait for all of them. This is step mark-order-delivered-on-arrival in .lovable/north-star/next-steps.json.",
+      "journey_step": "An order's details",
+      "context": "Code: the vendor order shipment panel saves the truck or parcel as delivered with its arrival date, but nothing updates the linked order's Delivered stage; staff set it on the order page. Visits Dec 2–9: 155 (none looked automated); 38 opened an order's details page, 2 opened a customer's production order page."
+    }
+  ]
+}
