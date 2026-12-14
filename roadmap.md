@@ -1,5 +1,10 @@
 # Roadmap
 
+## Claybourn Co. initial stock order
+- [x] Create the new company and all 16 spreadsheet products using customer SKU and Item name.
+- [ ] Create the order with 14 nonzero lines and verify 1,228,500 units and $121,658.20.
+- [ ] Confirm the saved products and order read back correctly; shipping address awaited from user.
+
 ## Order artwork links and duplicate approvals
 - [x] Re-link nine Vireo artwork files filed under exact customer item IDs to the product SKU without changing file contents or approval status.
 - [x] Scope order artwork to the order company and verify the affected Vireo orders in the signed-in portal.
