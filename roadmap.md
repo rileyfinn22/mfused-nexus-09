@@ -1,9 +1,9 @@
 # Roadmap
 
-## Claybourn Co. initial stock order
-- [x] Create the new company and all 16 spreadsheet products using customer SKU and Item name.
-- [ ] Create the order with 14 nonzero lines and verify 1,228,500 units and $121,658.20.
-- [ ] Confirm the saved products and order read back correctly; shipping address awaited from user.
+## Claybourne Co. initial stock order
+- [x] Create all 16 spreadsheet products using customer SKU and Item name; attach them to the existing Claybourne Co. company and remove the duplicate company record created by mistake.
+- [x] Create order 11203 with the 14 nonzero lines and verify 1,228,500 units and $121,658.20.
+- [x] Confirm the saved products and order read back correctly in the signed-in portal: 14 lines with correct SKUs, rates, and amounts; shipping to Arron Decoud, 1320 W Oleander Ave, Perris, CA 92571.
 
 ## Order artwork links and duplicate approvals
 - [x] Re-link nine Vireo artwork files filed under exact customer item IDs to the product SKU without changing file contents or approval status.
