@@ -163,6 +163,7 @@ export function SendVendorPOFromAssignDialog({
       const { data } = await supabase
         .from("artwork_files")
         .select("id, sku, filename, artwork_url, artwork_type, is_approved")
+        .eq("is_approved", true)
         .in("sku", skus);
       setArtworkFiles((data as ArtworkFile[]) || []);
     } catch {

@@ -204,6 +204,13 @@
       "when": 1796357940866,
       "tag": "0028_artwork_auxiliary_product_delete_behavior",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797274561444,
+      "tag": "0029_artwork_current_approval_per_side",
+      "breakpoints": true
     }
   ]
 }

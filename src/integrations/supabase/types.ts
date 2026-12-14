@@ -4989,6 +4989,7 @@ export type Database = {
         }
         Returns: Json
       }
+      artwork_file_side: { Args: { _filename: string }; Returns: string }
       associate_customer_with_invoice: {
         Args: { p_invoice_id: string; p_user_email: string }
         Returns: Json

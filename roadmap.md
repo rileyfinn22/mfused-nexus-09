@@ -1,5 +1,11 @@
 # Roadmap
 
+## Order artwork links and duplicate approvals
+- [x] Re-link nine Vireo artwork files filed under exact customer item IDs to the product SKU without changing file contents or approval status.
+- [x] Scope order artwork to the order company and verify the affected Vireo orders in the signed-in portal.
+- [x] Reconnect all ten order 11198 lines from placeholders to their real Best 365 products; show only approved proofs and preserve separate front/back files. Ten approved cards and All artwork approved verified in the signed-in portal.
+- [x] Archive 18 superseded same-side approved versions; keep one current front and one current back per SKU. Database replacement checks and three regression tests passed; vendor PO artwork choices also use approved files only.
+
 ## Customer size and specification notes
 - [x] Add optional, clearly prompted size/specification notes to individual and batch product creation and artwork upload, including the quick file picker; save through existing description/notes fields.
 - [x] Signed-in artwork dialog shows size/specification guidance and accepts notes; five product request/SKU regression checks passed and compilation is clean. Batch descriptions and quick-upload notes use existing save paths; no real customer products, uploads, or emails created during verification.

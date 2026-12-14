@@ -26,6 +26,7 @@ import { ProductionStageTimeline } from "@/components/ProductionStageTimeline";
 import { formatDocDate, cn } from "@/lib/utils";
 import SignedImage from "@/components/SignedImage";
 import { getSignedArtworkUrl } from "@/lib/signedArtworkUrl";
+import { artworkSide } from "@/lib/artworkSide";
 
 import { assertOrderProcessable, persistOrderLines } from "@/lib/orderPersistence";
 import { generateInvoiceNumber } from "@/lib/invoiceUtils";
@@ -239,10 +240,10 @@ const OrderDetail = () => {
       
       // Check artwork approval status for all products in order
       if (data.order_items && data.order_items.length > 0) {
-        const productIds = data.order_items.map((item: any) => item.product_id);
         const { data: artworkData } = await supabase
           .from('artwork_files')
           .select('is_approved, sku')
+          .eq('company_id', data.company_id)
           .in('sku', data.order_items.map((item: any) => item.sku));
         
         // All products must have approved artwork (or manual override)
@@ -438,6 +439,8 @@ const OrderDetail = () => {
     const { data } = await supabase
       .from('artwork_files')
       .select('*')
+      .eq('company_id', order.company_id)
+      .eq('is_approved', true)
       .in('sku', skus)
       .order('created_at', { ascending: false });
     
@@ -3085,7 +3088,7 @@ const OrderDetail = () => {
             {orderArtwork.length === 0 ? (
               <div className="p-8 text-center text-muted-foreground border border-dashed border-border rounded-lg">
                 <Image className="h-8 w-8 mx-auto mb-2 opacity-50" />
-                <p className="text-sm">No artwork files found for products in this order</p>
+                <p className="text-sm">No approved artwork files found for products in this order</p>
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -3135,6 +3138,9 @@ const OrderDetail = () => {
                           )}
                           <Badge variant="outline" className="text-[10px] px-1.5 py-0">
                             {artwork.artwork_type === 'vibe_proof' ? 'Vibe Proof' : 'Customer'}
+                          </Badge>
+                          <Badge variant="outline" className="text-[10px] px-1.5 py-0">
+                            {artworkSide(artwork.filename) === 'back' ? 'Back' : 'Front'}
                           </Badge>
                         </div>
                         
