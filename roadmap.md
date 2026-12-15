@@ -1,5 +1,9 @@
 # Roadmap
 
+## Vireo NY production and invoices
+- [x] Move orders 11168 and 11204–11209 into production through the portal's Process Order workflow.
+- [x] Confirm each order has exactly one full invoice with the corrected order total and no duplicate invoice; all seven verified on screen and in saved records.
+
 ## Vireo NY PO NY-PO-603272
 - [x] Create order 11209 for 20,400 pieces of NC-303017 at $0.185 each, totaling $3,774.00, with the PO's billing and Johnstown shipping addresses.
 - [x] Verify the saved order and its price, quantity, total, and addresses in the signed-in portal.
