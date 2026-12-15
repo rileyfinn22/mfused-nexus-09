@@ -1,5 +1,9 @@
 # Roadmap
 
+## Vireo NY PO NY-PO-603272
+- [x] Create order 11209 for 20,400 pieces of NC-303017 at $0.185 each, totaling $3,774.00, with the PO's billing and Johnstown shipping addresses.
+- [x] Verify the saved order and its price, quantity, total, and addresses in the signed-in portal.
+
 ## Claybourne Co. initial stock order
 - [x] Create all 16 spreadsheet products using customer SKU and Item name; attach them to the existing Claybourne Co. company and remove the duplicate company record created by mistake.
 - [x] Create order 11203 with the 14 nonzero lines and verify 1,228,500 units and $121,658.20.
