@@ -1,5 +1,10 @@
 # Roadmap
 
+## Jefe2 SKU correction
+- [x] Replace JEFE-V2 with JEFE2 in all 43 affected Mfused product SKUs through the artwork-safe rekey process; fixed the authenticated trigger permission required for relinking.
+- [x] Update 124 exact-matching copied item numbers across 9 orders, including 11210 and 11211, without changing quantities, prices, or totals.
+- [x] Verify all 43 corrected products and zero old SKU references in their artwork/order-line scope; orders 11210 and 11211 show every JEFE2 item number on screen, with approved artwork for all 10 and 23 SKUs respectively and no page errors.
+
 ## Jefe 2 product naming
 - [x] Rename every catalog product containing Jefe V2 to Jefe 2.
 - [x] Carry the corrected product names onto new Mfused orders 11210 and 11211 without changing SKUs, artwork links, quantities, or prices.
