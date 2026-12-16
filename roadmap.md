@@ -1,5 +1,10 @@
 # Roadmap
 
+## Jefe 2 product naming
+- [x] Rename every catalog product containing Jefe V2 to Jefe 2.
+- [x] Carry the corrected product names onto new Mfused orders 11210 and 11211 without changing SKUs, artwork links, quantities, or prices.
+- [x] Verify the catalog and both orders on screen: 64 product records and all 33 new-order lines use Jefe 2, with zero remaining Jefe V2 product names and no page errors.
+
 ## Mfused WA October purchase orders
 - [x] Match all 33 customer item numbers to existing Mfused products; all 33 existed uniquely, so no products were created.
 - [x] Create orders for WA-101426-AP-GK and WA-101426-AP-CL with the PDF quantities, $0.218 pricing, totals, addresses, and December 2 due date.
