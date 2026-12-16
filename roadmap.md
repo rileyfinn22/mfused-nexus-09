@@ -1,5 +1,10 @@
 # Roadmap
 
+## Mfused WA October purchase orders
+- [x] Match all 33 customer item numbers to existing Mfused products; all 33 existed uniquely, so no products were created.
+- [x] Create orders for WA-101426-AP-GK and WA-101426-AP-CL with the PDF quantities, $0.218 pricing, totals, addresses, and December 2 due date.
+- [x] Verify orders 11210 and 11211 and all 33 lines in saved records and in the signed-in portal; correct PO numbers, addresses, rates, totals, units, and December 2 expected delivery confirmed with no page errors.
+
 ## Vireo NY production and invoices
 - [x] Move orders 11168 and 11204–11209 into production through the portal's Process Order workflow.
 - [x] Confirm each order has exactly one full invoice with the corrected order total and no duplicate invoice; all seven verified on screen and in saved records.
