@@ -724,6 +724,7 @@ const InvoiceDetail = () => {
       order_number: order.order_number,
       customer_name: order.customer_name,
       po_number: order.po_number,
+      memo: order.memo,
       billing_street: order.billing_street,
       billing_city: order.billing_city,
       billing_state: order.billing_state,
@@ -2032,6 +2033,16 @@ const InvoiceDetail = () => {
                         {invoice.description}
                       </p>
                     )}
+                  </div>
+                )}
+                {order?.memo && (
+                  <div className="mt-4 max-w-xl">
+                    <div className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">
+                      Order Memo
+                    </div>
+                    <p className="text-sm text-muted-foreground whitespace-pre-wrap break-words">
+                      {order.memo}
+                    </p>
                   </div>
                 )}
               </div>

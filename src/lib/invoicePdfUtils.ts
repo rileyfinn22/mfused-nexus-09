@@ -11,12 +11,13 @@ import {
   drawDocumentTitle,
   drawFooter,
   drawMasthead,
-  drawNotes,
   drawPartyBlock,
   drawTotals,
   ensureRoom,
   type TotalsRow,
 } from "@/lib/pdfDocument";
+import { drawInvoiceNotes } from "@/lib/invoiceNotes";
+import { invoiceTableColumnStyles } from "@/lib/invoiceTableLayout";
 
 interface InvoiceData {
   invoice_number: string;
@@ -54,6 +55,7 @@ interface OrderData {
   order_number: string;
   customer_name: string;
   po_number?: string | null;
+  memo?: string | null;
   billing_street?: string | null;
   billing_city?: string | null;
   billing_state?: string | null;
@@ -148,15 +150,7 @@ const renderInvoiceToDoc = async (
     startY: yPos,
     head: [['SKU', 'DESCRIPTION', 'QTY', 'UNIT PRICE', 'AMOUNT']],
     body: tableData,
-    columnStyles: {
-      // 40mm clears the SKUs actually in use; at 32 they broke mid-token
-      // ("MYL-35-MATT / E"), which reads as a defect on a billing document.
-      0: { cellWidth: 40, textColor: DOC_COLORS.ink, fontStyle: 'bold' },
-      1: { cellWidth: tableInnerWidth - 40 - 20 - 26 - 30 },
-      2: { cellWidth: 20, halign: 'right' },
-      3: { cellWidth: 26, halign: 'right' },
-      4: { cellWidth: 30, halign: 'right', fontStyle: 'bold', textColor: DOC_COLORS.ink }
-    },
+    columnStyles: invoiceTableColumnStyles(doc, tableInnerWidth, tableData),
   });
   
   // Get final Y position after table
@@ -243,10 +237,7 @@ const renderInvoiceToDoc = async (
   // ============ TERMS / NOTES ============
   footerY += 12;
 
-  if (invoice.notes) {
-    footerY = ensureRoom(doc, footerY, 24);
-    footerY = drawNotes(doc, footerY, 'NOTES', invoice.notes) + 8;
-  }
+  footerY = drawInvoiceNotes(doc, footerY, invoice.notes, order.memo);
 
   footerY = ensureRoom(doc, footerY, 8);
   doc.setFontSize(8);

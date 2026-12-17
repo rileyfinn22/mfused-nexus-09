@@ -149,7 +149,7 @@ export function SendDeliveryNotificationDialog({
 
           const { data: orderData } = await supabase
             .from("orders")
-            .select("order_number, customer_name, po_number, billing_street, billing_city, billing_state, billing_zip, shipping_street, shipping_city, shipping_state, shipping_zip")
+            .select("order_number, customer_name, po_number, memo, billing_street, billing_city, billing_state, billing_zip, shipping_street, shipping_city, shipping_state, shipping_zip")
             .eq("id", orderId)
             .single();
 

@@ -19,7 +19,6 @@ import { VIBE_COMPANY } from "@/lib/pdfBranding";
 import { formatDocDate } from "@/lib/utils";
 import {
   DOC,
-  DOC_COLORS,
   docTableStyles,
   drawDetailRows,
   drawDocumentTitle,
@@ -31,6 +30,8 @@ import {
   type TotalsRow,
 } from "@/lib/pdfDocument";
 import { buildBrandedEmailPreview } from "@/lib/emailPreview";
+import { drawInvoiceNotes } from "@/lib/invoiceNotes";
+import { invoiceTableColumnStyles } from "@/lib/invoiceTableLayout";
 
 interface AdditionalAttachment {
   file: File;
@@ -298,13 +299,7 @@ export function SendInvoiceNoticeDialog({
       startY: yPos,
       head: [['SKU', 'DESCRIPTION', 'QTY', 'UNIT PRICE', 'AMOUNT']],
       body: tableData,
-      columnStyles: {
-        0: { cellWidth: 40, fontStyle: 'bold', textColor: DOC_COLORS.ink },
-        1: { cellWidth: tableInnerWidth - 40 - 20 - 26 - 30 },
-        2: { cellWidth: 20, halign: 'right' },
-        3: { cellWidth: 26, halign: 'right' },
-        4: { cellWidth: 30, halign: 'right', fontStyle: 'bold', textColor: DOC_COLORS.ink }
-      },
+      columnStyles: invoiceTableColumnStyles(doc, tableInnerWidth, tableData),
     });
 
     let finalY = (doc as any).lastAutoTable.finalY + 10;
@@ -326,12 +321,14 @@ export function SendInvoiceNoticeDialog({
     }
 
     finalY = ensureRoom(doc, finalY, totalsRows.length * 9 + 16);
-    drawTotals(doc, finalY + 5, {
+    const notesY = drawTotals(doc, finalY + 5, {
       rows: totalsRows,
       grandLabel: depositPct < 99.99 ? 'DEPOSIT DUE' : 'BALANCE DUE',
       grandValue: formatCurrency(amountDue),
       width: 85,
-    });
+    }) + 12;
+
+    drawInvoiceNotes(doc, notesY, invoice.notes, order?.memo);
 
     drawFooter(doc);
 

@@ -1,5 +1,10 @@
 # Roadmap
 
+## Invoice memo and number layout
+- [x] Show the saved order memo on the invoice screen and every downloaded or emailed invoice PDF without replacing invoice notes.
+- [x] Keep large quantities, unit prices, line amounts, and totals on one line in invoice PDFs.
+- [x] Three regression checks passed; signed-in invoice 11203 and its downloaded two-page PDF show the full memo, all 14 line amounts, the $121,658.20 total, and every large quantity on one line with no page errors.
+
 ## Jefe2 SKU correction
 - [x] Replace JEFE-V2 with JEFE2 in all 43 affected Mfused product SKUs through the artwork-safe rekey process; fixed the authenticated trigger permission required for relinking.
 - [x] Update 124 exact-matching copied item numbers across 9 orders, including 11210 and 11211, without changing quantities, prices, or totals.

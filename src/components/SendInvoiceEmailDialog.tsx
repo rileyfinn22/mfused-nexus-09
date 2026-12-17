@@ -25,7 +25,6 @@ import {
   drawDocumentTitle,
   drawFooter,
   drawMasthead,
-  drawNotes,
   drawPartyBlock,
   drawTotals,
   ensureRoom,
@@ -34,6 +33,8 @@ import {
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { buildBrandedEmailPreview } from "@/lib/emailPreview";
+import { drawInvoiceNotes } from "@/lib/invoiceNotes";
+import { invoiceTableColumnStyles } from "@/lib/invoiceTableLayout";
 
 interface AdditionalAttachment {
   file: File;
@@ -386,13 +387,7 @@ Thank you for your business.`;
       startY: yPos,
       head: [['SKU', 'DESCRIPTION', 'QTY', 'UNIT PRICE', 'AMOUNT']],
       body: tableData,
-      columnStyles: {
-        0: { cellWidth: 40, fontStyle: 'bold', textColor: DOC_COLORS.ink },
-        1: { cellWidth: tableInnerWidth - 40 - 20 - 26 - 30 },
-        2: { cellWidth: 20, halign: 'right' },
-        3: { cellWidth: 26, halign: 'right' },
-        4: { cellWidth: 30, halign: 'right', fontStyle: 'bold', textColor: DOC_COLORS.ink }
-      },
+      columnStyles: invoiceTableColumnStyles(doc, tableInnerWidth, tableData),
     });
 
     // Get final Y position after table
@@ -442,10 +437,7 @@ Thank you for your business.`;
     }) + 14;
 
     // ============ TERMS/NOTES SECTION ============
-    if (invoice.notes) {
-      termsY = ensureRoom(doc, termsY, 24);
-      termsY = drawNotes(doc, termsY, 'NOTES', invoice.notes) + 8;
-    }
+    termsY = drawInvoiceNotes(doc, termsY, invoice.notes, order?.memo);
 
     termsY = ensureRoom(doc, termsY, 8);
     doc.setFontSize(8);

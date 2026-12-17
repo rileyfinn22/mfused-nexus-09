@@ -1445,6 +1445,7 @@ const OrderDetail = () => {
         order_number: order.order_number,
         customer_name: order.customer_name,
         po_number: order.po_number,
+        memo: order.memo,
         billing_street: order.billing_street,
         billing_city: order.billing_city,
         billing_state: order.billing_state,
