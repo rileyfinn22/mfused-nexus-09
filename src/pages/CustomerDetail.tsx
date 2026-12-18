@@ -14,6 +14,7 @@ import { Save, Plus, Trash2, Package, Users, Building2, Mail, Phone, MapPin, Upl
 import { CustomerStatementTab } from "@/components/CustomerStatementTab";
 import { AssignTemplateDropdown } from "@/components/AssignTemplateDropdown";
 import { CompanyEmailsManager } from "@/components/CompanyEmailsManager";
+import { CompanyApiKeys } from "@/components/CompanyApiKeys";
 import { CompanyContactsManager } from "@/components/CompanyContactsManager";
 import { CompanyUsersManager } from "@/components/CompanyUsersManager";
 import { CompanyProductTemplates } from "@/components/CompanyProductTemplates";
@@ -1167,6 +1168,8 @@ const CustomerDetail = () => {
               </CardContent>
             </Card>
           )}
+
+          {customerId && <CompanyApiKeys companyId={customerId} />}
 
           <Card>
             <CardHeader>

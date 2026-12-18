@@ -1968,6 +1968,7 @@ export type Database = {
           billing_state: string | null
           billing_street: string | null
           billing_zip: string | null
+          brand_id: string | null
           company_id: string
           created_at: string
           created_by: string | null
@@ -2033,6 +2034,7 @@ export type Database = {
           billing_state?: string | null
           billing_street?: string | null
           billing_zip?: string | null
+          brand_id?: string | null
           company_id: string
           created_at?: string
           created_by?: string | null
@@ -2097,6 +2099,7 @@ export type Database = {
           billing_state?: string | null
           billing_street?: string | null
           billing_zip?: string | null
+          brand_id?: string | null
           company_id?: string
           created_at?: string
           created_by?: string | null

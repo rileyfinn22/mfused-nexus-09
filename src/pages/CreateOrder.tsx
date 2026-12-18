@@ -298,7 +298,17 @@ const CreateOrder = () => {
   const brandCompanyId = isVibeAdmin ? (selectedCompanyId || null) : (activeCompanyId || null);
   const { brands, brandFilter, setBrandFilter, matches: matchesBrand, brandName } = useBrandFilter(brandCompanyId);
   // Companies with portal_features.order_picker (Nutrastrips) get the brand + kind picker.
-  const { orderPicker: groupedPickerConfig } = useCompanyPortalFeatures(brandCompanyId);
+  const { features: portalFeatures, orderPicker: groupedPickerConfig } = useCompanyPortalFeatures(brandCompanyId);
+  // Brand-first companies (portal_features.brand_first_orders, e.g. Nutrastrips): every order
+  // is for exactly one brand, picked before items. The database enforces the same rule.
+  const brandFirst = portalFeatures.brand_first_orders === true && brands.length > 0;
+  const [orderBrandId, setOrderBrandId] = useState<string>("");
+  // A brand from another company (after switching company) is dropped.
+  useEffect(() => {
+    if (orderBrandId && brands.length > 0 && !brands.some((b) => b.id === orderBrandId)) setOrderBrandId("");
+  }, [brands]); // eslint-disable-line react-hooks/exhaustive-deps
+  const fitsOrderBrand = (brandId: string | null | undefined) =>
+    !brandFirst || !brandId || brandId === orderBrandId;
   const [uploading, setUploading] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
@@ -736,6 +746,7 @@ const CreateOrder = () => {
             terms: formData.terms,
             memo: formData.memo || null,
             due_date: formData.dueDate || null,
+            ...(brandFirst && orderBrandId ? { brand_id: orderBrandId } : {}),
           })
           .eq('id', currentOrderId);
 
@@ -769,6 +780,7 @@ const CreateOrder = () => {
             memo: formData.memo || null,
             due_date: formData.dueDate || null,
             order_type: 'standard',
+            ...(brandFirst && orderBrandId ? { brand_id: orderBrandId } : {}),
           })
           .select()
           .single();
@@ -1449,6 +1461,7 @@ const CreateOrder = () => {
 
       setExistingOrderNumber(order.order_number);
       setSelectedCompanyId(order.company_id); // Set company when loading existing order
+      setOrderBrandId((order as any).brand_id || "");
       
       // Check if billing matches shipping to set the toggle correctly
       const billingMatchesShipping = 
@@ -1870,10 +1883,14 @@ const CreateOrder = () => {
     );
   };
 
+  // Once a branded item is on the order its brand is locked (remove items to change it).
+  const orderHasBrandedItems =
+    brandFirst && selectedItems.some((item) => !!products.find((p) => p.id === item.productId)?.brand_id);
+
   const filteredProducts = availableProducts.filter(p => {
     const alreadySelected = selectedItems.find(item => item.productId === p.id);
     if (alreadySelected) return false;
-    if (!matchesBrand(p.brand_id)) return false;
+    if (brandFirst ? !fitsOrderBrand(p.brand_id) : !matchesBrand(p.brand_id)) return false;
 
     if (!searchQuery) return true;
     
@@ -1926,6 +1943,15 @@ const CreateOrder = () => {
       toast({
         title: "No Items Selected",
         description: "Please select at least one product",
+        variant: "destructive",
+      });
+      return;
+    }
+    // Old orders that already mix brands (no single brand) can still be edited.
+    if (brandFirst && !orderBrandId && !(orderId && orderHasBrandedItems)) {
+      toast({
+        title: "Pick a brand",
+        description: "Choose which brand this order is for before saving.",
         variant: "destructive",
       });
       return;
@@ -2079,6 +2105,7 @@ const CreateOrder = () => {
             total,
             terms: formData.terms,
             memo: formData.memo || null,
+            ...(brandFirst && orderBrandId ? { brand_id: orderBrandId } : {}),
           })
           .eq('id', effectiveOrderId)
           .select()
@@ -2117,6 +2144,7 @@ const CreateOrder = () => {
             terms: formData.terms,
             memo: formData.memo || null,
             order_type: 'standard',
+            ...(brandFirst && orderBrandId ? { brand_id: orderBrandId } : {}),
           })
           .select()
           .single();
@@ -3132,16 +3160,38 @@ const CreateOrder = () => {
 
             {/* Add Items Button */}
             <div className="border-t border-table-border p-3 bg-muted/20">
+              {brandFirst && (
+                <div className="flex flex-wrap items-center gap-2 mb-3">
+                  <Label className="text-sm whitespace-nowrap">Brand</Label>
+                  <Select value={orderBrandId} onValueChange={setOrderBrandId} disabled={orderHasBrandedItems}>
+                    <SelectTrigger className="w-64 h-9">
+                      <SelectValue placeholder="Pick the brand for this order" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {brands.map((b) => (
+                        <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {orderHasBrandedItems && (
+                    <span className="text-xs text-muted-foreground">Remove the items to change the brand</span>
+                  )}
+                </div>
+              )}
               <Dialog open={showAddItemsDialog} onOpenChange={setShowAddItemsDialog}>
                 <DialogTrigger asChild>
-                  <Button 
-                    variant="outline" 
-                    className="w-full" 
+                  <Button
+                    variant="outline"
+                    className="w-full"
                     type="button"
-                    disabled={isVibeAdmin && !selectedCompanyId}
+                    disabled={(isVibeAdmin && !selectedCompanyId) || (brandFirst && !orderBrandId && !orderHasBrandedItems)}
                   >
                     <Plus className="h-4 w-4 mr-2" />
-                    {isVibeAdmin && !selectedCompanyId ? "Select a company first" : "Add Items"}
+                    {isVibeAdmin && !selectedCompanyId
+                      ? "Select a company first"
+                      : brandFirst && !orderBrandId && !orderHasBrandedItems
+                        ? "Pick a brand first"
+                        : "Add Items"}
                   </Button>
                 </DialogTrigger>
                 <DialogContent
@@ -3153,11 +3203,11 @@ const CreateOrder = () => {
                   {groupedPickerConfig ? (
                     <GroupedProductPicker
                       key={showAddItemsDialog ? "open" : "closed"}
-                      products={availableProducts.filter(p => !selectedItems.some(item => item.productId === p.id))}
-                      brands={brands}
+                      products={availableProducts.filter(p => !selectedItems.some(item => item.productId === p.id) && fitsOrderBrand(p.brand_id))}
+                      brands={brandFirst ? brands.filter((b) => b.id === orderBrandId) : brands}
                       config={groupedPickerConfig}
-                      brandFilter={brandFilter}
-                      onBrandFilterChange={setBrandFilter}
+                      brandFilter={brandFirst ? (orderBrandId || "all") : brandFilter}
+                      onBrandFilterChange={brandFirst ? () => {} : setBrandFilter}
                       onAdd={handleAddPickedItems}
                       onCancel={() => setShowAddItemsDialog(false)}
                     />
@@ -3181,7 +3231,7 @@ const CreateOrder = () => {
                         className="pl-10"
                       />
                     </div>
-                    <BrandSelect brands={brands} value={brandFilter} onChange={setBrandFilter} inDialog />
+                    {!brandFirst && <BrandSelect brands={brands} value={brandFilter} onChange={setBrandFilter} inDialog />}
                   </div>
 
                   {/* Products List */}

@@ -101,3 +101,6 @@ verify_jwt = true
 
 [functions.notify-internal]
 verify_jwt = true
+
+[functions.customer-api]
+verify_jwt = false
