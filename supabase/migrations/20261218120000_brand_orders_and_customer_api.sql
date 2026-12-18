@@ -5,8 +5,8 @@
 --    behaves exactly as before.
 -- 2. company_api_keys: hashed keys, one company each, created/revoked by staff only.
 -- 3. api_* functions: the only data the customer-api edge function can return.
---    Customer art + VibePKG proofs, and the customer production sheet columns minus
---    invoices. Never costs, vendors, vendor PO numbers, or internal notes.
+--    Each product's approved VibePKG proof, and the customer production sheet columns
+--    minus invoices and PO numbers. Never costs, vendors, POs, or internal notes.
 --    Executable by service_role only.
 
 -- ---------------------------------------------------------------------------
@@ -237,43 +237,44 @@ as $$
   order by b.sort_order, b.name;
 $$;
 
--- Customer art + VibePKG proofs whose SKU belongs to a product of that brand.
--- Files whose SKU matches no branded product are never returned.
+-- One row per branded product that has an approved VibePKG proof: the product and that
+-- proof (the most recently approved, if there were ever more than one). No customer art,
+-- no unapproved proofs, no products without an approved proof.
 create or replace function public.api_company_artwork(p_company_id uuid, p_brand_id uuid)
 returns table (
-  id uuid, brand_id uuid, brand text, sku text, product_name text, kind text,
-  filename text, file_url text, preview_url text, approved boolean,
-  approved_at timestamptz, uploaded_at timestamptz
+  product_id uuid, brand_id uuid, brand text, sku text, product_name text,
+  proof_id uuid, filename text, file_url text, preview_url text, approved_at timestamptz
 )
 language sql
 stable
 security definer
 set search_path to 'public'
 as $$
-  select a.id, pr.brand_id, b.name, a.sku, pr.name,
-         case a.artwork_type when 'customer' then 'customer_art' else 'vibe_proof' end,
-         a.filename, a.artwork_url, a.preview_url, coalesce(a.is_approved, false),
-         a.approved_at, a.created_at
-  from public.artwork_files a
+  select p.id, p.brand_id, b.name, p.item_id, p.name,
+         a.id, a.filename, a.artwork_url, a.preview_url, a.approved_at
+  from public.products p
+  join public.product_brands b on b.id = p.brand_id
   cross join lateral (
-    select p.name, p.brand_id
-    from public.products p
-    where p.company_id = a.company_id and p.item_id = a.sku and p.brand_id is not null
-    order by p.created_at
+    select af.id, af.filename, af.artwork_url, af.preview_url, af.approved_at
+    from public.artwork_files af
+    where af.company_id = p.company_id
+      and af.sku = p.item_id
+      and af.artwork_type = 'vibe_proof'
+      and af.is_approved
+    order by af.approved_at desc nulls last, af.created_at desc
     limit 1
-  ) pr
-  join public.product_brands b on b.id = pr.brand_id
-  where a.company_id = p_company_id
-    and a.artwork_type in ('customer', 'vibe_proof')
-    and (p_brand_id is null or pr.brand_id = p_brand_id)
-  order by b.name, a.sku, a.created_at desc;
+  ) a
+  where p.company_id = p_company_id
+    and (p_brand_id is null or p.brand_id = p_brand_id)
+  order by b.name, p.name;
 $$;
 
 -- The customer production sheet (same rows and visibility rule as
--- customer_production_sheet) minus invoice numbers/links, limited to orders of that brand.
+-- customer_production_sheet) minus invoice numbers/links and PO numbers, limited to
+-- orders of that brand.
 create or replace function public.api_company_production(p_company_id uuid, p_brand_id uuid)
 returns table (
-  id uuid, brand_id uuid, brand text, po_number text, description text,
+  id uuid, brand_id uuid, brand text, description text,
   complete_date text, delivery_date text, status_notes text,
   tracking_carrier text, tracking_number text, tracking_url text,
   ship_to_name text, ship_to_street text, ship_to_city text, ship_to_state text, ship_to_zip text,
@@ -286,12 +287,6 @@ set search_path to 'public'
 as $$
   select
     p.id, o.brand_id, b.name,
-    coalesce(
-      nullif(btrim(o.po_number), ''),
-      (select max(i.customer_po_number) from public.invoices i
-       where i.order_id = o.id and i.deleted_at is null
-         and nullif(btrim(i.customer_po_number), '') is not null)
-    ),
     coalesce(nullif(btrim(p.sheet_description), ''), nullif(btrim(p.description), ''), o.description),
     p.completion_date, p.delivery_date, p.notes,
     p.tracking_carrier, p.tracking_number, p.tracking_url,

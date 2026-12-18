@@ -1,8 +1,8 @@
 // Read-only customer API (first user: Nutrastrips).
 //
 //   GET /customer-api/brands
-//   GET /customer-api/artwork?brand=<name or id>      customer art + VibePKG proofs
-//   GET /customer-api/production?brand=<name or id>   production sheet rows, no invoices
+//   GET /customer-api/artwork?brand=<name or id>      each product + its approved VibePKG proof
+//   GET /customer-api/production?brand=<name or id>   production sheet rows, no invoices or PO #
 //
 // Auth: "Authorization: Bearer vpk_..." — a key from company_api_keys. The key fixes the
 // company; nothing in the request can reach another company. Every field returned comes

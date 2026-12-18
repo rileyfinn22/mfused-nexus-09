@@ -99,8 +99,8 @@ export function CompanyApiKeys({ companyId }: { companyId: string }) {
           API access
         </CardTitle>
         <CardDescription>
-          Read-only keys for this company's own system: brands, customer art and proofs, and
-          production rows. No invoices, costs, vendors or vendor POs.
+          Read-only keys for this company's own system: brands, each product's approved proof,
+          and production rows. No invoices, PO numbers, costs or vendors.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

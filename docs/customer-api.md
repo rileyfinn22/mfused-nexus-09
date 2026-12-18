@@ -29,18 +29,20 @@ one of your brands, always pass that brand.**
 
 ## GET /artwork?brand=Dissolvd
 
-Customer art files and VibePKG proofs for the brand's products.
+One row per product of the brand that has an approved VibePKG proof: the product and its
+approved proof file, ready to display or download. Products without an approved proof yet
+are not listed.
 
 | Field | Meaning |
 |---|---|
-| `id` | File id |
+| `product_id` | Product id (stable) |
 | `brand_id`, `brand` | Brand |
-| `sku`, `product_name` | Product the file belongs to |
-| `kind` | `customer_art` (art you sent us) or `vibe_proof` (our proof) |
-| `filename` | Original file name |
-| `file_url`, `preview_url` | Links to the file and its preview |
-| `approved`, `approved_at` | Whether and when it was approved |
-| `uploaded_at` | When it was added |
+| `sku`, `product_name` | Product |
+| `proof_id` | Id of the approved proof file; changes if a new proof is approved |
+| `filename` | Proof file name |
+| `file_url` | Link to download the proof |
+| `preview_url` | Link to a preview image |
+| `approved_at` | When the proof was approved |
 
 ## GET /production?brand=Dissolvd
 
@@ -50,7 +52,6 @@ The rows on your production sheet for the brand's orders.
 |---|---|
 | `id` | Row id (stable; use it to match updates) |
 | `brand_id`, `brand` | Brand |
-| `po_number` | Your PO number |
 | `description` | What is being produced |
 | `complete_date` | Expected or actual completion date |
 | `delivery_date` | Expected delivery date |
