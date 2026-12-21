@@ -1,5 +1,10 @@
 # Roadmap
 
+## Mfused Missouri December purchase orders
+- [x] Check both PDFs and match all 13 lines to existing Missouri Fatty bags and 1g/2g sleeves, without creating duplicate products.
+- [x] Add MO-12479-AP as 11216 and MO-12985-AP as 11217, pending, with the PO pricing, terms, Scottsdale destination and January 8 expected delivery.
+- [x] Verify both saved orders and all 13 product lines, rates, totals, destination and delivery date in the signed-in portal; no page errors. Totals are $5,232.00 / 24,000 units and $5,198.00 / 46,000 units.
+
 ## Order 11213 artwork count
 - [x] Audit all eight products and their SKU-linked artwork: 15 historical records total, six current approved proofs, and nine unapproved customer uploads; the two shipper products have no approved proof.
 - [x] Verify the signed-in order page shows only six approved cards, one per product with an approved proof, with no historical uploads or page errors.
