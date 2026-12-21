@@ -3582,7 +3582,7 @@ const InvoiceDetail = () => {
       )}
 
       {/* Art files for this invoice's products (matched by SKU, like the order page) */}
-      {order && <InvoiceArtworkSection orderItems={order.order_items || []} />}
+      {order && <InvoiceArtworkSection orderItems={order.order_items || []} companyId={order.company_id} />}
 
 
       {/* Related Invoices - For child/partial invoices viewing siblings */}

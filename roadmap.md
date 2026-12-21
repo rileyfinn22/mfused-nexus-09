@@ -1,5 +1,10 @@
 # Roadmap
 
+## Order 11213 artwork count
+- [x] Audit all eight products and their SKU-linked artwork: 15 historical records total, six current approved proofs, and nine unapproved customer uploads; the two shipper products have no approved proof.
+- [x] Verify the signed-in order page shows only six approved cards, one per product with an approved proof, with no historical uploads or page errors.
+- [x] Restrict invoice artwork to the same company-scoped current approved proofs; two regression checks passed, and signed-in invoice 11181 shows two approved cards with zero unapproved historical files or page errors.
+
 ## Invoice memo and number layout
 - [x] Show the saved order memo on the invoice screen and every downloaded or emailed invoice PDF without replacing invoice notes.
 - [x] Keep large quantities, unit prices, line amounts, and totals on one line in invoice PDFs.

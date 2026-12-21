@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { fetchCurrentApprovedArtwork } from "@/lib/currentArtwork";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,11 +26,11 @@ interface OrderItemLite {
 
 /**
  * Art files connected to the invoice's products — mirrors the order page's
- * "Product Artwork" section (matched by SKU) so customers can view and
- * download the artwork behind each shipment. RLS scopes artwork_files to the
- * viewer's company; the artwork bucket is private, so links are signed.
+ * "Product Artwork" section (matched by company and SKU) so customers can view
+ * and download the current approved artwork behind each shipment. Historical
+ * uploads stay in Artwork; the artwork bucket is private, so links are signed.
  */
-export default function InvoiceArtworkSection({ orderItems }: { orderItems: OrderItemLite[] }) {
+export default function InvoiceArtworkSection({ orderItems, companyId }: { orderItems: OrderItemLite[]; companyId: string }) {
   const [artwork, setArtwork] = useState<ArtworkFile[]>([]);
 
   const skus = [...new Set((orderItems || []).map((i) => i.sku).filter(Boolean))] as string[];
@@ -42,18 +42,14 @@ export default function InvoiceArtworkSection({ orderItems }: { orderItems: Orde
       return;
     }
     (async () => {
-      const { data, error } = await supabase
-        .from("artwork_files")
-        .select("id, sku, filename, artwork_url, preview_url, artwork_type, is_approved, notes")
-        .in("sku", skuKey.split(","))
-        .order("created_at", { ascending: false });
+      const { data, error } = await fetchCurrentApprovedArtwork(companyId, skuKey.split(","));
       if (error) {
         console.error("Error loading invoice artwork:", error);
         return;
       }
       setArtwork((data || []) as ArtworkFile[]);
     })();
-  }, [skuKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [skuKey, companyId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openSigned = async (url: string) => {
     window.open(await getSignedArtworkUrl(url), "_blank");
@@ -78,7 +74,7 @@ export default function InvoiceArtworkSection({ orderItems }: { orderItems: Orde
         {artwork.length === 0 ? (
           <div className="p-8 text-center text-muted-foreground border border-dashed border-border rounded-lg">
             <Image className="h-8 w-8 mx-auto mb-2 opacity-50" />
-            <p className="text-sm">No art files found for products on this invoice</p>
+            <p className="text-sm">No approved artwork files found for products on this invoice</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
