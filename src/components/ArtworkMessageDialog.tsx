@@ -26,11 +26,13 @@ export function ArtworkMessageDialog({ open, onOpenChange, product, artwork, typ
   const [loading, setLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState('');
+  const [reviewing, setReviewing] = useState(false);
   const { toast } = useToast();
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     setSelected([]);
+    setReviewing(false);
     setRecipients([]);
     setError('');
     setLoading(true);
@@ -61,7 +63,7 @@ export function ArtworkMessageDialog({ open, onOpenChange, product, artwork, typ
   }, [open, product.id, type, artwork?.id]);
 
   const send = async () => {
-    if (sending || !selected.length || !message.trim() || !subject.trim()) return;
+    if (!reviewing || sending || !selected.length || !message.trim() || !subject.trim()) return;
     setSending(true);
     setError('');
     try {
@@ -87,7 +89,14 @@ export function ArtworkMessageDialog({ open, onOpenChange, product, artwork, typ
         <DialogTitle>{type === 'question' ? 'Ask a question' : 'Notify customer'}</DialogTitle>
         <DialogDescription>{artwork?.filename || product.name}</DialogDescription>
       </DialogHeader>
-      {loading ? <p className="flex gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading recipients…</p> : <>
+      {reviewing ? <div className="space-y-3">
+        <p className="font-medium">This email will go only to:</p>
+        <ul className="space-y-1">{selected.map(email => <li key={email} className="text-sm break-all">{email}</li>)}</ul>
+        <p className="text-sm text-muted-foreground">No other company contacts will be emailed or copied.</p>
+        <p className="font-medium break-words">{subject}</p>
+        <p className="text-sm whitespace-pre-wrap break-words">{message}</p>
+      </div> : loading ? <p className="flex gap-2 text-sm text-muted-foreground"><Loader2 className="h-4 w-4 animate-spin" />Loading recipients…</p> : <>
+        <p className="text-sm text-muted-foreground">Uploading a proof does not email customers. Choose who should receive this message; nobody is selected automatically.</p>
         <div className="max-h-40 overflow-y-auto space-y-3">
           <Label>Recipients</Label>
           {recipients.map(email => <label key={email} className="flex items-start gap-3 text-sm cursor-pointer">
@@ -101,7 +110,8 @@ export function ArtworkMessageDialog({ open, onOpenChange, product, artwork, typ
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="flex justify-end gap-2">
         <Button variant="outline" disabled={sending} onClick={() => onOpenChange(false)}>Cancel</Button>
-        <Button onClick={send} disabled={sending || loading || !selected.length || !message.trim() || !subject.trim()}>{sending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}Send email{selected.length ? ` (${selected.length})` : ''}</Button>
+        {reviewing && <Button variant="outline" disabled={sending} onClick={() => setReviewing(false)}>Edit recipients</Button>}
+        <Button onClick={reviewing ? send : () => setReviewing(true)} disabled={sending || loading || !selected.length || !message.trim() || !subject.trim()}>{sending ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Mail className="h-4 w-4 mr-2" />}{reviewing ? 'Send email' : 'Review email'}{selected.length ? ` (${selected.length})` : ''}</Button>
       </div>
     </DialogContent>
   </Dialog>;

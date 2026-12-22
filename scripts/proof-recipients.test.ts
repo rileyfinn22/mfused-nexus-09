@@ -5,6 +5,10 @@ describe('Proof notification recipient selection', () => {
   it('sends only selected emails, not everyone in the company', () => {
     expect(selectProofRecipients(['carrie@example.com'], ['carrie@example.com', 'other@example.com'])).toEqual(['carrie@example.com']);
   });
+  it('does not expand one selection to the four available company contacts', () => {
+    const contacts = ['art@example.com', 'buyer@example.com', 'finance@example.com', 'owner@example.com'];
+    expect(selectProofRecipients(['buyer@example.com'], contacts)).toEqual(['buyer@example.com']);
+  });
   it('never falls back to all company recipients when no selection is provided', () => {
     expect(() => selectProofRecipients(undefined, ['other@example.com'])).toThrow();
     expect(() => selectProofRecipients([], ['other@example.com'])).toThrow();

@@ -1,5 +1,11 @@
 # Roadmap
 
+## Proof email recipient safeguards
+- [x] Confirm recent Nutrastrips proof emails recorded all four recipients; inspect upload triggers and the published picker.
+- [x] Add an explicit recipient review before sending and require an explicit send action so legacy upload callers cannot send automatically.
+- [x] Deployed; live actionless, empty and outside-company requests rejected. Signed-in Nutrastrips review showed one selected recipient only; send intercepted, no real email sent. Seven regression checks passed.
+- [ ] Confirm whether the reported company-wide emails followed upload alone or recipient selection; waiting on the user's workflow clarification.
+
 ## Mfused Missouri December purchase orders
 - [x] Check both PDFs and match all 13 lines to existing Missouri Fatty bags and 1g/2g sleeves, without creating duplicate products.
 - [x] Add MO-12479-AP as 11216 and MO-12985-AP as 11217, pending, with the PO pricing, terms, Scottsdale destination and January 8 expected delivery.

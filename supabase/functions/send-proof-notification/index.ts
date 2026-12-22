@@ -44,7 +44,7 @@ Deno.serve(async (req) => {
 
   const BodySchema = z.object({
     product_id: z.string().uuid(),
-    action: z.enum(["list_recipients", "send"]).optional(),
+    action: z.enum(["list_recipients", "send"]),
     message_type: z.enum(["proof", "question"]).default("proof"),
     artwork_id: z.string().uuid().optional(),
     recipient_emails: z.array(z.string().trim().email()).max(100).optional(),
