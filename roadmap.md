@@ -1,5 +1,10 @@
 # Roadmap
 
+## Nutrastrips API
+- [x] Confirm the read-only customer API supports Nutrastrips brands, approved proofs, and production status without invoices, PO numbers, costs, vendors, or internal notes.
+- [x] Check live readiness: the backend service is not deployed and Nutrastrips has no API access key, so the API is not currently usable.
+- [ ] Deploy the customer API and create an access key only after the user approves activation.
+
 ## Proof email recipient safeguards
 - [x] Confirm recent Nutrastrips proof emails recorded all four recipients; inspect upload triggers and the published picker.
 - [x] Add an explicit recipient review before sending and require an explicit send action so legacy upload callers cannot send automatically.
