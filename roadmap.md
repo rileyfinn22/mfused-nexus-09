@@ -2,8 +2,9 @@
 
 ## Nutrastrips API
 - [x] Confirm the read-only customer API supports Nutrastrips brands, approved proofs, and production status without invoices, PO numbers, costs, vendors, or internal notes.
-- [x] Check live readiness: the backend service is not deployed and Nutrastrips has no API access key, so the API is not currently usable.
-- [ ] Deploy the customer API and create an access key only after the user approves activation.
+- [x] Deploy the customer API; unauthenticated requests return 401. A temporary staff-created key verified 25 brands, 65 approved-proof rows, 26 production rows, brand filtering, and no forbidden fields or browser errors.
+- [x] Revoke the temporary verification key and confirm its requests now return 401; no active key remains.
+- [ ] The user creates and copies the permanent key under Customers → Nutrastrips → API access; the full key is shown only once.
 
 ## Proof email recipient safeguards
 - [x] Confirm recent Nutrastrips proof emails recorded all four recipients; inspect upload triggers and the published picker.
