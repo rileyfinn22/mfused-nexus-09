@@ -441,6 +441,51 @@ export type Database = {
         }
         Relationships: []
       }
+      company_api_keys: {
+        Row: {
+          company_id: string
+          created_at: string
+          created_by: string | null
+          id: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at: string | null
+          revoked_at: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          company_id: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash: string
+          key_prefix: string
+          label: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Update: {
+          company_id?: string
+          created_at?: string
+          created_by?: string | null
+          id?: string
+          key_hash?: string
+          key_prefix?: string
+          label?: string
+          last_used_at?: string | null
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "company_api_keys_company_id_fkey"
+            columns: ["company_id"]
+            isOneToOne: false
+            referencedRelation: "companies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       company_contacts: {
         Row: {
           city: string | null
@@ -2156,6 +2201,13 @@ export type Database = {
           vibenotes?: Json | null
         }
         Relationships: [
+          {
+            foreignKeyName: "orders_brand_id_fkey"
+            columns: ["brand_id"]
+            isOneToOne: false
+            referencedRelation: "product_brands"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "orders_company_id_fkey"
             columns: ["company_id"]
@@ -4992,6 +5044,49 @@ export type Database = {
         }
         Returns: Json
       }
+      api_company_artwork: {
+        Args: { p_brand_id: string; p_company_id: string }
+        Returns: {
+          approved_at: string
+          brand: string
+          brand_id: string
+          file_url: string
+          filename: string
+          preview_url: string
+          product_id: string
+          product_name: string
+          proof_id: string
+          sku: string
+        }[]
+      }
+      api_company_brands: {
+        Args: { p_company_id: string }
+        Returns: {
+          id: string
+          name: string
+        }[]
+      }
+      api_company_production: {
+        Args: { p_brand_id: string; p_company_id: string }
+        Returns: {
+          brand: string
+          brand_id: string
+          complete_date: string
+          completed_at: string
+          delivery_date: string
+          description: string
+          id: string
+          ship_to_city: string
+          ship_to_name: string
+          ship_to_state: string
+          ship_to_street: string
+          ship_to_zip: string
+          status_notes: string
+          tracking_carrier: string
+          tracking_number: string
+          tracking_url: string
+        }[]
+      }
       artwork_file_side: { Args: { _filename: string }; Returns: string }
       associate_customer_with_invoice: {
         Args: { p_invoice_id: string; p_user_email: string }
@@ -5021,6 +5116,10 @@ export type Database = {
         Args: { _order_id: string; _user_id: string }
         Returns: boolean
       }
+      company_brand_first_orders: {
+        Args: { p_company_id: string }
+        Returns: boolean
+      }
       company_pending_invitations: {
         Args: { p_company_id: string }
         Returns: {
@@ -5043,6 +5142,10 @@ export type Database = {
       }
       convert_product_to_template: {
         Args: { p_product_id: string; p_template_name?: string }
+        Returns: string
+      }
+      create_company_api_key: {
+        Args: { p_company_id: string; p_label: string }
         Returns: string
       }
       create_company_invitation: {
@@ -5230,6 +5333,7 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      revoke_company_api_key: { Args: { p_key_id: string }; Returns: undefined }
       save_order_lines: {
         Args: { p_lines: Json; p_order_id: string }
         Returns: number
